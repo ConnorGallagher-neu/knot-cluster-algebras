@@ -12,14 +12,15 @@ An expository paper, slide deck, and interactive web app written for a course on
 | `slides/slides.tex`, `slides/slides.pdf` | Presentation slides accompanying the paper |
 | `Knot quivers and the knot cluster.html` | Self-contained interactive app (built with Claude) that computes knot quivers and knot clusters using the methods of the first reference below. Open it in any web browser. |
 
-## Building
+## App
 
-The paper and slides compile with a standard LaTeX distribution, for example:
+The App can be downloaded and run locally via the included HTML file, it is also hosted on my personal website at:
 
-```sh
-latexmk -pdf main.tex
-cd slides && latexmk -pdf slides.tex
-```
+https://knotcluster.gallaghermath.com/
+
+The app is produced with Claude. 
+
+
 
 ## References
 
@@ -47,6 +48,15 @@ This work is based on:
   eprint  = {2405.16592},
   archivePrefix = {arXiv}
 }
+```
+
+## Building
+
+The paper and slides compile with a standard LaTeX distribution, for example:
+
+```sh
+latexmk -pdf main.tex
+cd slides && latexmk -pdf slides.tex
 ```
 
 ## Author
