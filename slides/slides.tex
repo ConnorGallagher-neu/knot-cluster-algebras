@@ -1,0 +1,1062 @@
+%% =====================================================================
+%%  Knot invariants inside cluster algebras -- 10-15 minute talk
+%%  After Bazier-Matte--Schiffler [BS22] (paper I) and [BS24] (paper II).
+%%
+%%  Pictures, titles, formulae and short expository bullets.
+%%  Build:  pdflatex slides && pdflatex slides   (two passes: source tags)
+%% =====================================================================
+\documentclass[aspectratio=169,11pt,t]{beamer}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{appendixnumberbeamer}
+\usefonttheme[onlymath]{serif}
+
+%% ----------------------------------------------------------- appearance
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=blue!45!black}
+\setbeamercolor{title}{fg=blue!45!black}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vspace*{2.4mm}%
+  \hspace*{-1mm}{\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle}\par\vspace*{0.4mm}}
+\setbeamertemplate{itemize items}[triangle]
+\setbeamercolor{itemize item}{fg=blue!45!black}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{gray}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{4mm}\vspace*{2.5mm}}
+
+%% ----------------------------------------------------------- bullets and sources
+\newenvironment{points}[1][\footnotesize]%
+  {#1\setlength{\lineskiplimit}{1pt}\setlength{\lineskip}{1.5pt}\begin{itemize}\setlength{\itemsep}{1.5pt}}%
+  {\end{itemize}}
+\newcommand{\thm}[1]{{\color{blue!45!black}#1}}
+\newcommand{\src}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, font=\tiny, text=gray, inner sep=0pt]
+      at ([xshift=4mm, yshift=2.6mm]current page.south west) {#1};
+  \end{tikzpicture}}
+
+%% ----------------------------------------------------------- notation
+\newcommand{\dimv}{\underline{\dim}\,}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\pd}{pd}
+\DeclareMathOperator{\Supp}{Supp}
+\newcommand{\Alex}{\big|_{\mathrm{Alex}}}
+\newcommand{\ueq}{\mathrel{\dot=}}
+
+%% =====================================================================
+%%  TikZ styles and figure macros
+%%  (same drawings and labellings as figures.tex from the exposition doc:
+%%   segment labels follow Bazier-Matte--Schiffler [BS22], [BS24])
+%% =====================================================================
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing}
+\tikzset{
+  knot/.style={line width=1.15pt, line cap=round, black},
+  mini/.style={line width=0.7pt, line cap=round, black!80},
+  faint/.style={line width=0.9pt, black!20},
+  gap/.style={line width=4.4pt, white, line cap=butt},
+  minigap/.style={line width=2.6pt, white, line cap=butt},
+  cutseg/.style={line width=1.2pt, line cap=round, orange!85!black},
+  cutknot/.style={line width=1.15pt, line cap=round, black!45, dash pattern=on 2.4pt off 1.8pt},
+  seglab/.style={font=\footnotesize, inner sep=0.5pt},
+  qv/.style={circle, draw=blue!65!black, fill=white, inner sep=0.6pt, minimum size=10.5pt, font=\scriptsize},
+  qa/.style={-{Stealth[length=1.9mm,width=1.5mm]}, blue!65!black, line width=0.65pt, shorten >=0.5pt, shorten <=0.5pt},
+  layer0/.style={black!30},
+  layer1/.style={red!75!black},
+  layer2/.style={blue!75!black, line width=1.9pt},
+  kcmarker/.style={circle, fill=red!80!black, inner sep=0pt, minimum size=3.4pt},
+  hasse/.style={line width=0.6pt, black!55},
+  edgelab/.style={font=\scriptsize, fill=white, inner sep=1pt, text=red!70!black},
+  dimlab/.style={font=\scriptsize, text=blue!60!black},
+  subm/.style={draw=black!50, rounded corners=2pt, inner sep=2pt, font=\footnotesize},
+  movearrow/.style={-{Stealth[length=2.5mm]}, line width=0.8pt},
+}
+
+%% ------------------------------------------------------------------
+%%  Figure-eight 4_1, PD [[3,1,4,8],[7,5,8,4],[5,2,6,3],[1,6,2,7]]
+%%  crossings: top (0,2.20), middle (0,0.04), right (2.16,-1.58), left (-2.16,-1.58)
+%% ------------------------------------------------------------------
+\newcommand{\fEightCurves}[2]{% #1 strand style, #2 style of segment 1
+  \draw[#2] (0.00,2.20) .. controls (-1.63,3.04) and (-3.59,-0.45) .. (-2.16,-1.58);
+  \draw[#1] (2.16,-1.58) .. controls (0.06,-3.25) and (-0.06,-3.25) .. (-2.16,-1.58);
+  \draw[#1] (0.00,2.20) .. controls (1.63,3.04) and (3.59,-0.45) .. (2.16,-1.58);
+  \draw[#1] (0.00,2.20) .. controls (-1.19,1.59) and (-0.61,1.23) .. (0.00,0.04);
+  \draw[#1] (0.00,0.04) .. controls (0.52,-0.97) and (2.10,-0.45) .. (2.16,-1.58);
+  \draw[#1] (2.16,-1.58) .. controls (2.29,-4.25) and (-2.29,-4.25) .. (-2.16,-1.58);
+  \draw[#1] (0.00,0.04) .. controls (-0.52,-0.97) and (-2.10,-0.45) .. (-2.16,-1.58);
+  \draw[#1] (0.00,2.20) .. controls (1.19,1.59) and (0.61,1.23) .. (0.00,0.04);}
+\newcommand{\fEightOverLower}[2]{% over-strands at middle, right, left crossings
+  \draw[#2] (-0.41,0.77) .. controls (-0.29,0.57) and (-0.15,0.33) .. (0.00,0.04);
+  \draw[#1] (-0.41,0.77) .. controls (-0.29,0.57) and (-0.15,0.33) .. (0.00,0.04);
+  \draw[#2] (0.00,0.04) .. controls (0.12,-0.20) and (0.31,-0.35) .. (0.52,-0.46);
+  \draw[#1] (0.00,0.04) .. controls (0.12,-0.20) and (0.31,-0.35) .. (0.52,-0.46);
+  \draw[#2] (2.65,-0.45) .. controls (2.65,-0.90) and (2.50,-1.31) .. (2.16,-1.58);
+  \draw[#1] (2.65,-0.45) .. controls (2.65,-0.90) and (2.50,-1.31) .. (2.16,-1.58);
+  \draw[#2] (2.16,-1.58) .. controls (1.65,-1.98) and (1.26,-2.29) .. (0.93,-2.49);
+  \draw[#1] (2.16,-1.58) .. controls (1.65,-1.98) and (1.26,-2.29) .. (0.93,-2.49);
+  \draw[#2] (-1.89,-1.01) .. controls (-2.04,-1.13) and (-2.14,-1.31) .. (-2.16,-1.58);
+  \draw[#1] (-1.89,-1.01) .. controls (-2.04,-1.13) and (-2.14,-1.31) .. (-2.16,-1.58);
+  \draw[#2] (-1.57,-3.05) .. controls (-1.95,-2.71) and (-2.19,-2.22) .. (-2.16,-1.58);
+  \draw[#1] (-1.57,-3.05) .. controls (-1.95,-2.71) and (-2.19,-2.22) .. (-2.16,-1.58);}
+\newcommand{\fEightOverTop}[3]{% top crossing as in 4_1: strand 8 -> 1 is over; #3 = style of seg 1
+  \draw[#2] (0.00,2.20) .. controls (0.29,2.05) and (0.47,1.92) .. (0.57,1.79);
+  \draw[#1] (0.00,2.20) .. controls (0.29,2.05) and (0.47,1.92) .. (0.57,1.79);
+  \draw[#2] (0.00,2.20) .. controls (-0.39,2.40) and (-0.80,2.35) .. (-1.18,2.15);
+  \draw[#3] (0.00,2.20) .. controls (-0.39,2.40) and (-0.80,2.35) .. (-1.18,2.15);}
+\newcommand{\fEightOverTopSwitched}[2]{% top crossing switched: strand 3 -> 4 is over
+  \draw[#2] (0.00,2.20) .. controls (0.39,2.40) and (0.80,2.35) .. (1.18,2.15);
+  \draw[#1] (0.00,2.20) .. controls (0.39,2.40) and (0.80,2.35) .. (1.18,2.15);
+  \draw[#2] (0.00,2.20) .. controls (-0.29,2.05) and (-0.47,1.92) .. (-0.57,1.79);
+  \draw[#1] (0.00,2.20) .. controls (-0.29,2.05) and (-0.47,1.92) .. (-0.57,1.79);}
+\newcommand{\fEightLabels}{%
+  \node[seglab] at (-2.53,1.22) {$1$};  \node[seglab] at (0.00,-2.48) {$2$};
+  \node[seglab] at (1.92,0.87) {$3$};   \node[seglab] at (-1.02,1.26) {$4$};
+  \node[seglab] at (1.35,-0.39) {$5$};  \node[seglab] at (0.00,-3.94) {$6$};
+  \node[seglab] at (-1.15,-1.06) {$7$}; \node[seglab] at (1.02,1.26) {$8$};}
+\newcommand{\figFigEight}{%  F2a
+\begin{tikzpicture}
+  \fEightCurves{knot}{knot}\fEightOverLower{knot}{gap}\fEightOverTop{knot}{gap}{knot}\fEightLabels
+\end{tikzpicture}}
+\newcommand{\figFigEightSwitched}{%  4_1 with the top crossing switched (a diagram of the unknot)
+\begin{tikzpicture}
+  \fEightCurves{knot}{knot}\fEightOverLower{knot}{gap}\fEightOverTopSwitched{knot}{gap}\fEightLabels
+  \draw[red!70!black, line width=0.8pt] (0,2.2) circle (0.42);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F2b
+\newcommand{\figFigEightQuiver}{%
+\begin{tikzpicture}
+  \fEightCurves{faint}{faint}
+  \node[qv] (v1) at (-2.23,1.05) {$1$};  \node[qv] (v2) at (0.00,-2.83) {$2$};
+  \node[qv] (v3) at (2.23,1.05) {$3$};   \node[qv] (v4) at (-0.68,1.34) {$4$};
+  \node[qv] (v5) at (1.25,-0.72) {$5$};  \node[qv] (v6) at (0.00,-3.59) {$6$};
+  \node[qv] (v7) at (-1.25,-0.72) {$7$}; \node[qv] (v8) at (0.68,1.34) {$8$};
+  \foreach \a/\b in {3/8,4/1,1/3,7/4,8/5,5/7,5/3,3/6,2/5,1/7,7/2,6/1} \draw[qa] (v\a) to (v\b);
+  \foreach \a/\b in {8/4,4/8,6/2,2/6} \draw[qa, dashed, bend left=18] (v\a) to (v\b);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F6b
+\newcommand{\figTrefoilQuiver}{%
+\begin{tikzpicture}
+  \draw[faint] (0.00,2.20) .. controls (2.10,1.12) and (2.02,1.26) .. (1.91,-1.10);
+  \draw[faint] (0.00,2.20) .. controls (-2.10,3.28) and (-3.89,0.18) .. (-1.91,-1.10);
+  \draw[faint] (1.91,-1.10) .. controls (-0.08,-2.38) and (0.08,-2.38) .. (-1.91,-1.10);
+  \draw[faint] (0.00,2.20) .. controls (2.10,3.28) and (3.89,0.18) .. (1.91,-1.10);
+  \draw[faint] (0.00,2.20) .. controls (-2.10,1.12) and (-2.02,1.26) .. (-1.91,-1.10);
+  \draw[faint] (1.91,-1.10) .. controls (1.79,-3.46) and (-1.79,-3.46) .. (-1.91,-1.10);
+  \node[qv] (v1) at (1.78,1.03) {$1$};  \node[qv] (v2) at (-2.49,1.43) {$2$};
+  \node[qv] (v3) at (0.00,-2.06) {$3$}; \node[qv] (v4) at (2.49,1.43) {$4$};
+  \node[qv] (v5) at (-1.78,1.03) {$5$}; \node[qv] (v6) at (0.00,-2.87) {$6$};
+  \foreach \a/\b in {1/5,2/4,3/1,4/6,5/3,6/2} \draw[qa] (v\a) to (v\b);
+  \foreach \a/\b in {5/2,4/1,1/4,6/3,3/6,2/5} \draw[qa, dashed, bend left=18] (v\a) to (v\b);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  local rule at a crossing
+\newcommand{\figLocalRule}{%
+\begin{tikzpicture}
+  \draw[knot] (-1.15,-1.15) -- (1.15,1.15);
+  \draw[gap] (-1.15,1.15) -- (1.15,-1.15);
+  \draw[knot] (-1.15,1.15) -- (1.15,-1.15);
+  \node[qv] (a) at (0.66,0.66) {$a$};   \node[qv] (b) at (0.66,-0.66) {$b$};
+  \node[qv] (c) at (-0.66,-0.66) {$c$}; \node[qv] (d) at (-0.66,0.66) {$d$};
+  \draw[qa] (a) to[bend left=40] (b);  \draw[qa] (b) to[bend left=40] (c);
+  \draw[qa] (c) to[bend left=40] (d);  \draw[qa] (d) to[bend left=40] (a);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F3: 6_3 peeled at segment 7
+\newcommand{\figOnion}{%
+\begin{tikzpicture}
+  \draw[knot,layer0] (0.00,2.20) .. controls (-1.09,2.92) and (-3.05,0.99) .. (-2.20,0.00);
+  \draw[knot,layer1] (0.00,2.20) .. controls (0.73,1.72) and (0.29,1.02) .. (0.29,0.15);
+  \draw[knot,layer1] (0.29,0.15) .. controls (0.30,-0.85) and (-0.76,-1.56) .. (0.00,-2.20);
+  \draw[knot,layer1] (2.20,0.00) .. controls (3.37,-1.53) and (1.47,-3.45) .. (0.00,-2.20);
+  \draw[knot,layer2] (2.20,0.00) .. controls (1.71,0.64) and (1.08,-0.01) .. (0.29,0.15);
+  \draw[knot,layer1] (0.29,0.15) .. controls (-0.28,0.26) and (-0.44,0.54) .. (-1.03,0.59);
+  \draw[cutknot] (-1.03,0.59) .. controls (-1.84,0.65) and (-2.00,0.79) .. (-2.20,0.00);
+  \draw[knot,layer1] (-2.20,0.00) .. controls (-2.51,-1.27) and (-1.27,-2.52) .. (0.00,-2.20);
+  \draw[knot,layer2] (2.20,0.00) .. controls (1.63,-1.84) and (1.87,-1.73) .. (0.00,-2.20);
+  \draw[knot,layer1] (0.00,2.20) .. controls (1.22,2.67) and (2.58,1.25) .. (2.20,0.00);
+  \draw[knot,layer0] (0.00,2.20) .. controls (-0.75,1.91) and (-0.51,1.20) .. (-1.03,0.59);
+  \draw[knot,layer0] (-1.03,0.59) .. controls (-1.55,-0.04) and (-1.67,-0.62) .. (-2.20,0.00);
+  \draw[gap] (0.00,2.20) .. controls (0.29,2.31) and (0.59,2.32) .. (0.88,2.24);
+  \draw[knot,layer1] (0.00,2.20) .. controls (0.29,2.31) and (0.59,2.32) .. (0.88,2.24);
+  \draw[gap] (0.00,2.20) .. controls (-0.18,2.13) and (-0.30,2.04) .. (-0.39,1.93);
+  \draw[knot,layer0] (0.00,2.20) .. controls (-0.18,2.13) and (-0.30,2.04) .. (-0.39,1.93);
+  \draw[gap] (2.20,0.00) .. controls (2.08,0.15) and (1.96,0.23) .. (1.82,0.27);
+  \draw[knot,layer2] (2.20,0.00) .. controls (2.08,0.15) and (1.96,0.23) .. (1.82,0.27);
+  \draw[gap] (2.20,0.00) .. controls (2.48,-0.37) and (2.59,-0.76) .. (2.56,-1.12);
+  \draw[knot,layer1] (2.20,0.00) .. controls (2.48,-0.37) and (2.59,-0.76) .. (2.56,-1.12);
+  \draw[gap] (0.29,0.15) .. controls (0.30,-0.09) and (0.24,-0.31) .. (0.15,-0.52);
+  \draw[knot,layer1] (0.29,0.15) .. controls (0.30,-0.09) and (0.24,-0.31) .. (0.15,-0.52);
+  \draw[gap] (0.34,0.74) .. controls (0.32,0.56) and (0.29,0.36) .. (0.29,0.15);
+  \draw[knot,layer1] (0.34,0.74) .. controls (0.32,0.56) and (0.29,0.36) .. (0.29,0.15);
+  \draw[gap] (-0.67,0.52) .. controls (-0.77,0.55) and (-0.89,0.58) .. (-1.03,0.59);
+  \draw[knot,layer1] (-0.67,0.52) .. controls (-0.77,0.55) and (-0.89,0.58) .. (-1.03,0.59);
+  \draw[gap] (-1.03,0.59) .. controls (-1.22,0.60) and (-1.38,0.62) .. (-1.51,0.63);
+  \draw[cutknot] (-1.03,0.59) .. controls (-1.22,0.60) and (-1.38,0.62) .. (-1.51,0.63);
+  \draw[gap] (-1.88,-0.25) .. controls (-1.97,-0.23) and (-2.07,-0.15) .. (-2.20,0.00);
+  \draw[knot,layer0] (-1.88,-0.25) .. controls (-1.97,-0.23) and (-2.07,-0.15) .. (-2.20,0.00);
+  \draw[gap] (-2.38,0.83) .. controls (-2.45,0.53) and (-2.40,0.24) .. (-2.20,0.00);
+  \draw[knot,layer0] (-2.38,0.83) .. controls (-2.45,0.53) and (-2.40,0.24) .. (-2.20,0.00);
+  \draw[gap] (1.02,-1.93) .. controls (0.78,-2.01) and (0.45,-2.09) .. (0.00,-2.20);
+  \draw[knot,layer2] (1.02,-1.93) .. controls (0.78,-2.01) and (0.45,-2.09) .. (0.00,-2.20);
+  \draw[gap] (-0.89,-2.18) .. controls (-0.61,-2.26) and (-0.30,-2.28) .. (0.00,-2.20);
+  \draw[knot,layer1] (-0.89,-2.18) .. controls (-0.61,-2.26) and (-0.30,-2.28) .. (0.00,-2.20);
+  \node[seglab] at (-2.08,1.99) {$1$};  \node[seglab] at (0.77,1.30) {$2$};
+  \node[seglab] at (-0.46,-1.02) {$3$}; \node[seglab] at (2.34,-2.39) {$4$};
+  \node[seglab] at (1.43,-0.09) {$5$};  \node[seglab] at (-0.52,0.08) {$6$};
+  \node[seglab, font=\footnotesize\bfseries] at (-1.95,0.95) {$\mathbf 7$};
+  \node[seglab] at (-1.94,-1.94) {$8$};
+  \node[seglab] at (1.33,-1.37) {$9$};  \node[seglab] at (1.95,1.99) {$10$};
+  \node[seglab] at (-0.27,1.40) {$11$}; \node[seglab] at (-1.38,-0.44) {$12$};
+\end{tikzpicture}}
+\newcommand{\onionkey}[1]{\tikz[baseline=-0.6ex]\draw[knot,#1] (0,0) -- (0.55,0);}
+
+%% ------------------------------------------------------------------  F4: Kauffman states of 4_1 rel. segment 1
+%%  markers: crossing top (4,1,3,8), middle (8,5,7,4), right (2,5,3,6), left (6,1,7,2);
+%%  marked regions {3,5,8}, {2,5,7}, {4,8}, {2,6}; segment 1 (orange) is the cut segment.
+\newcommand{\kcState}[4]{% #1 position, #2 marker list, #3 dimension-vector label, #4 name
+  \begin{scope}[shift={(#1)}, scale=0.27]
+    \fEightCurves{mini}{cutseg}\fEightOverLower{mini}{minigap}\fEightOverTop{mini}{minigap}{cutseg}
+    \foreach \p in {#2} {\node[kcmarker] at (\p) {};}
+    \node[dimlab, anchor=north] at (0,-4.3) {#3};
+    \coordinate (#4-l) at (-2.95,-0.7); \coordinate (#4-r) at (2.95,-0.7);
+  \end{scope}}
+\newcommand{\figStateLattice}{%
+\begin{tikzpicture}
+  \kcState{0,0}{{0,1.70},{0,-0.46},{2.37,-1.12},{-1.95,-2.04}}{$\mathbf 0$}{Sc}
+  \kcState{2.4,0}{{0,1.70},{0.50,0.04},{1.70,-1.37},{-1.95,-2.04}}{$e_5$}{Sa}
+  \kcState{4.8,1.35}{{0.50,2.20},{0,0.54},{1.70,-1.37},{-1.95,-2.04}}{$e_5+e_8$}{Sd}
+  \kcState{4.8,-1.35}{{0,1.70},{0.50,0.04},{1.95,-2.04},{-1.70,-1.37}}{$e_2+e_5$}{Sb}
+  \kcState{7.2,0}{{0.50,2.20},{0,0.54},{1.95,-2.04},{-1.70,-1.37}}{$e_2+e_5+e_8$}{Se}
+  \draw[hasse] (Sc-r) -- node[edgelab] {$5$} (Sa-l);
+  \draw[hasse] (Sa-r) -- node[edgelab] {$8$} (Sd-l);
+  \draw[hasse] (Sa-r) -- node[edgelab] {$2$} (Sb-l);
+  \draw[hasse] (Sd-r) -- node[edgelab] {$2$} (Se-l);
+  \draw[hasse] (Sb-r) -- node[edgelab] {$8$} (Se-l);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F7a (left): Kauffman transposition at j
+\newcommand{\figTransposition}{%
+\begin{tikzpicture}[st/.style={line width=1.1pt, line cap=round}, lab/.style={font=\footnotesize}]
+  \begin{scope}
+    \draw[st] (-1.2,0) -- (1.2,0); \draw[st] (-0.6,-0.7) -- (-0.6,0.7); \draw[st] (0.6,-0.7) -- (0.6,0.7);
+    \node[lab] at (0,0.18) {$j$}; \node[lab] at (0,0.5) {$R_1$}; \node[lab] at (0,-0.5) {$R_2$};
+    \node[lab] at (-0.82,-0.2) {$x$}; \node[lab] at (0.82,0.2) {$y$};
+    \node[kcmarker, minimum size=4.4pt] at (-0.45,-0.15) {}; \node[kcmarker, minimum size=4.4pt] at (0.45,0.15) {};
+    \node[font=\small] at (0,-1.05) {$S$};
+  \end{scope}
+  \draw[movearrow] (1.45,0) -- (2.25,0);
+  \begin{scope}[shift={(3.5,0)}]
+    \draw[st] (-1.2,0) -- (1.2,0); \draw[st] (-0.6,-0.7) -- (-0.6,0.7); \draw[st] (0.6,-0.7) -- (0.6,0.7);
+    \node[lab] at (0,0.18) {$j$}; \node[lab] at (0,0.5) {$R_1$}; \node[lab] at (0,-0.5) {$R_2$};
+    \node[lab] at (-0.82,-0.2) {$x$}; \node[lab] at (0.82,0.2) {$y$};
+    \node[kcmarker, minimum size=4.4pt] at (-0.45,0.15) {}; \node[kcmarker, minimum size=4.4pt] at (0.45,-0.15) {};
+    \node[font=\small] at (0,-1.05) {$S'$};
+  \end{scope}
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F7a (right): Alexander specialization
+\newcommand{\figSpecRule}{%
+\begin{tikzpicture}[st/.style={line width=1.1pt, line cap=round}, gp/.style={line width=4.4pt, white}, lab/.style={font=\footnotesize}]
+  \begin{scope}[shift={(0,0.85)}]
+    \draw[st, -{Stealth[length=2mm]}] (-0.9,0) -- (0.9,0);
+    \draw[gp] (-0.55,-0.32) -- (-0.55,0.32); \draw[st] (-0.55,-0.32) -- (-0.55,0.32);
+    \draw[st] (0.55,-0.32) -- (0.55,-0.1); \draw[st] (0.55,0.1) -- (0.55,0.32);
+    \node[lab] at (0,0.22) {$j$};
+    \node[anchor=west] at (1.1,0) {$y_j\mapsto -t$};
+  \end{scope}
+  \begin{scope}
+    \draw[st, -{Stealth[length=2mm]}] (-0.9,0) -- (0.9,0);
+    \draw[st] (-0.55,-0.32) -- (-0.55,-0.1); \draw[st] (-0.55,0.1) -- (-0.55,0.32);
+    \draw[gp] (0.55,-0.32) -- (0.55,0.32); \draw[st] (0.55,-0.32) -- (0.55,0.32);
+    \node[lab] at (0,0.22) {$j$};
+    \node[anchor=west] at (1.1,0) {$y_j\mapsto -t^{-1}$};
+  \end{scope}
+  \begin{scope}[shift={(0,-0.85)}]
+    \draw[st, -{Stealth[length=2mm]}] (-0.9,0) -- (0.9,0);
+    \draw[st] (-0.55,-0.32) -- (-0.55,-0.1); \draw[st] (-0.55,0.1) -- (-0.55,0.32);
+    \draw[st] (0.55,-0.32) -- (0.55,-0.1); \draw[st] (0.55,0.1) -- (0.55,0.32);
+    \node[lab] at (0,0.22) {$j$};
+    \node[anchor=west] at (1.1,0) {$y_j\mapsto -1$};
+  \end{scope}
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F5a: bigon reductions 4_1 -> trefoil shadow -> Hopf
+\newcommand{\figReduction}{%
+\begin{tikzpicture}
+  \begin{scope}
+    \draw[knot] (0.00,1.20) .. controls (-0.89,1.66) and (-1.96,-0.24) .. (-1.18,-0.86);
+    \draw[knot] (1.18,-0.86) .. controls (0.03,-1.77) and (-0.03,-1.77) .. (-1.18,-0.86);
+    \draw[knot] (0.00,1.20) .. controls (0.89,1.66) and (1.96,-0.24) .. (1.18,-0.86);
+    \draw[knot] (0.00,1.20) .. controls (-0.65,0.87) and (-0.33,0.67) .. (0.00,0.02);
+    \draw[knot] (0.00,0.02) .. controls (0.28,-0.53) and (1.15,-0.25) .. (1.18,-0.86);
+    \draw[knot] (1.18,-0.86) .. controls (1.25,-2.32) and (-1.25,-2.32) .. (-1.18,-0.86);
+    \draw[knot] (0.00,0.02) .. controls (-0.28,-0.53) and (-1.15,-0.25) .. (-1.18,-0.86);
+    \draw[knot] (0.00,1.20) .. controls (0.65,0.87) and (0.33,0.67) .. (0.00,0.02);
+    \node[seglab] at (-1.38,0.67) {$1$}; \node[seglab] at (0.00,-1.35) {$2$};
+    \node[seglab] at (1.05,0.48) {$3$};  \node[seglab] at (-0.56,0.69) {$4$};
+    \node[seglab] at (0.74,-0.21) {$5$}; \node[seglab] at (0.00,-2.15) {$6$};
+    \node[seglab] at (-0.63,-0.58) {$7$}; \node[seglab] at (0.56,0.69) {$8$};
+  \end{scope}
+  \begin{scope}[shift={(4.6,0)}]
+    \draw[knot] (0.00,1.14) .. controls (-1.08,1.70) and (-2.01,0.10) .. (-0.98,-0.56);
+    \draw[knot] (0.98,-0.56) .. controls (-0.04,-1.22) and (0.04,-1.22) .. (-0.98,-0.56);
+    \draw[knot] (0.00,1.14) .. controls (1.08,1.70) and (2.01,0.10) .. (0.98,-0.56);
+    \draw[knot] (0.00,1.14) .. controls (1.08,0.58) and (1.04,0.65) .. (0.98,-0.56);
+    \draw[knot] (0.98,-0.56) .. controls (0.92,-1.78) and (-0.92,-1.78) .. (-0.98,-0.56);
+    \draw[knot] (0.00,1.14) .. controls (-1.08,0.58) and (-1.04,0.65) .. (-0.98,-0.56);
+    \node[seglab] at (-1.45,0.84) {$1$}; \node[seglab] at (0.00,-0.87) {$2$};
+    \node[seglab] at (1.45,0.84) {$3$};  \node[seglab] at (0.75,0.44) {$5$};
+    \node[seglab] at (0.00,-1.67) {$6$}; \node[seglab] at (-0.75,0.44) {$7$};
+  \end{scope}
+  \begin{scope}[shift={(9.2,0)}]
+    \draw[knot] (0.00,0.65) .. controls (-1.47,1.46) and (-1.47,-1.46) .. (0.00,-0.65);
+    \draw[knot] (0.00,0.65) .. controls (1.47,1.46) and (1.47,-1.46) .. (0.00,-0.65);
+    \draw[knot] (0.00,0.65) .. controls (0.51,0.37) and (0.51,-0.37) .. (0.00,-0.65);
+    \draw[knot] (0.00,0.65) .. controls (-0.51,0.37) and (-0.51,-0.37) .. (0.00,-0.65);
+    \node[seglab] at (-1.30,0.00) {$1$}; \node[seglab] at (1.30,0.00) {$3$};
+    \node[seglab] at (0.19,0.00) {$5$};  \node[seglab] at (-0.58,0.00) {$7$};
+  \end{scope}
+  \draw[movearrow] (1.75,0) -- node[above, font=\scriptsize] {$(4,8)$} node[below, font=\scriptsize] {$\mu_4\mu_8$} (2.85,0);
+  \draw[movearrow] (6.35,0) -- node[above, font=\scriptsize] {$(2,6)$} node[below, font=\scriptsize] {$\mu_2\mu_6$} (7.45,0);
+  \node[font=\scriptsize] at (9.2,-1.55) {$\mu_1\mu_5\mu_3\mu_7$};
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F5b (diagram row): RD3 move
+\newcommand{\figRDthree}{%
+\begin{tikzpicture}[ln/.style={line width=1pt, line cap=round}, lab/.style={font=\footnotesize}]
+  \begin{scope}
+    \draw[ln] (-1.6,0.5) -- (1.6,0.5); \draw[ln] (-1,1.2) -- (1,-1.2); \draw[ln] (-1,-1.2) -- (1,1.2);
+    \node[lab] at (-1.45,0.72) {$6$}; \node[lab] at (0,0.72) {$1$}; \node[lab] at (1.45,0.72) {$9$};
+    \node[lab] at (-0.95,0.95) {$5$}; \node[lab] at (-0.43,0.12) {$3$}; \node[lab] at (0.95,-0.85) {$8$};
+    \node[lab] at (0.95,0.95) {$4$}; \node[lab] at (0.43,0.12) {$2$}; \node[lab] at (-0.95,-0.85) {$7$};
+  \end{scope}
+  \draw[movearrow] (2.0,0) -- node[above, font=\scriptsize] {RD3} (3.2,0);
+  \begin{scope}[shift={(5.2,0)}]
+    \draw[ln] (-1.6,-0.5) -- (1.6,-0.5); \draw[ln] (-1,1.2) -- (1,-1.2); \draw[ln] (-1,-1.2) -- (1,1.2);
+    \node[lab] at (-1.45,-0.72) {$6$}; \node[lab] at (0,-0.72) {$1$}; \node[lab] at (1.45,-0.72) {$9$};
+    \node[lab] at (-0.95,0.95) {$5$}; \node[lab] at (0.43,-0.12) {$3$}; \node[lab] at (0.95,-0.85) {$8$};
+    \node[lab] at (0.95,0.95) {$4$}; \node[lab] at (-0.43,-0.12) {$2$}; \node[lab] at (-0.95,-0.85) {$7$};
+  \end{scope}
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  F7b: Newton polytope of the trefoil's F_{T(1)}
+\newcommand{\figNewton}{%
+\begin{tikzpicture}[scale=1.5, pt/.style={circle, fill=black, inner sep=1.6pt}]
+  \draw[-{Stealth[length=2mm]}, black!60] (-0.15,0) -- (1.45,0) node[right, font=\footnotesize] {$y_2$};
+  \draw[-{Stealth[length=2mm]}, black!60] (0,-0.15) -- (0,1.4) node[above, font=\footnotesize] {$y_6$};
+  \fill[blue!10] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \draw[blue!65!black, line width=0.9pt] (0,0) -- (1,0) -- (1,1) -- cycle;
+  \node[pt, label={[font=\footnotesize]below left:$1$}] at (0,0) {};
+  \node[pt, label={[font=\footnotesize]below:$y_2$}] at (1,0) {};
+  \node[pt, label={[font=\footnotesize]right:$y_2y_6$}] at (1,1) {};
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  seeds and the cluster automorphism
+\newcommand{\figSeeds}{%
+\begin{tikzpicture}
+  \node (S0) at (0,0) {$\Sigma_0=(\mathbf x_0,\mathbf y_0,Q)$};
+  \node (St) at (4.9,0) {$\Sigma_t=(\mathbf x_t,\mathbf y_t,Q_t)$};
+  \draw[movearrow] (S0) -- node[above] {$\mu$} (St);
+  \draw[-{Stealth[length=2.2mm]}, line width=0.6pt, dashed, blue!60!black] (S0.south) to[bend right=22]
+     node[below, text=black] {$\varphi_\sigma:\ x_{i;0}\mapsto x_{\sigma(i);t}$} (St.south);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  figure-eight: reduce, reflect, rebuild
+%%  Top row: bigon reductions 4_1 -> 3_1 shadow -> Hopf (red = bigon reduced next) and the quivers
+%%  Q_0, Q_1, Q_2 after mu_4 mu_8 and mu_2 mu_6. Right: mu_1 mu_5 mu_3 mu_7 (Hopf). Bottom row: rebuild
+%%  by mu_2 mu_6, mu_4 mu_8; mirror diagrams carry the labels sigma(i). Grey vertices = segments not in
+%%  the diagram beside the quiver. Quivers computed by quiver mutation from Q (2-cycles removed);
+%%  checks: Q_{5-k} = sigma(Q_k)^op for k = 0,1,2; Q_1|{1,2,3,5,6,7} = Q(3_1 shadow); Q_2|{1,3,5,7} = empty.
+\newcommand{\figEightLoop}{%
+\begin{tikzpicture}[
+  shad/.style={line width=0.85pt, line cap=round, black},
+  hotseg/.style={line width=1.3pt, line cap=round, red!75!black},
+  shlab/.style={font=\scriptsize, inner sep=0.3pt},
+  qg/.style={qv, draw=black!45, fill=black!12, text=black!65},
+  mlab/.style={font=\footnotesize, fill=white, inner sep=1.2pt}]
+  \begin{scope}[shift={(0,0)}, scale=0.55]
+    \draw[shad] (0.00,1.20) .. controls (-0.89,1.66) and (-1.96,-0.24) .. (-1.18,-0.86);
+    \draw[shad] (1.18,-0.86) .. controls (0.03,-1.77) and (-0.03,-1.77) .. (-1.18,-0.86);
+    \draw[shad] (0.00,1.20) .. controls (0.89,1.66) and (1.96,-0.24) .. (1.18,-0.86);
+    \draw[hotseg] (0.00,1.20) .. controls (-0.65,0.87) and (-0.33,0.67) .. (0.00,0.02);
+    \draw[shad] (0.00,0.02) .. controls (0.28,-0.53) and (1.15,-0.25) .. (1.18,-0.86);
+    \draw[shad] (1.18,-0.86) .. controls (1.25,-2.32) and (-1.25,-2.32) .. (-1.18,-0.86);
+    \draw[shad] (0.00,0.02) .. controls (-0.28,-0.53) and (-1.15,-0.25) .. (-1.18,-0.86);
+    \draw[hotseg] (0.00,1.20) .. controls (0.65,0.87) and (0.33,0.67) .. (0.00,0.02);
+    \node[shlab] at (-1.38,0.67) {$1$};
+    \node[shlab] at (0,-1.35) {$2$};
+    \node[shlab] at (1.05,0.48) {$3$};
+    \node[shlab] at (-0.56,0.69) {$4$};
+    \node[shlab] at (0.74,-0.21) {$5$};
+    \node[shlab] at (0,-2.15) {$6$};
+    \node[shlab] at (-0.63,-0.58) {$7$};
+    \node[shlab] at (0.56,0.69) {$8$};
+  \end{scope}
+  \begin{scope}[shift={(5.9,0)}, scale=0.55]
+    \draw[shad] (0.00,1.14) .. controls (-1.08,1.70) and (-2.01,0.10) .. (-0.98,-0.56);
+    \draw[hotseg] (0.98,-0.56) .. controls (-0.04,-1.22) and (0.04,-1.22) .. (-0.98,-0.56);
+    \draw[shad] (0.00,1.14) .. controls (1.08,1.70) and (2.01,0.10) .. (0.98,-0.56);
+    \draw[shad] (0.00,1.14) .. controls (1.08,0.58) and (1.04,0.65) .. (0.98,-0.56);
+    \draw[hotseg] (0.98,-0.56) .. controls (0.92,-1.78) and (-0.92,-1.78) .. (-0.98,-0.56);
+    \draw[shad] (0.00,1.14) .. controls (-1.08,0.58) and (-1.04,0.65) .. (-0.98,-0.56);
+    \node[shlab] at (-1.45,0.84) {$1$};
+    \node[shlab] at (0,-0.87) {$2$};
+    \node[shlab] at (1.45,0.84) {$3$};
+    \node[shlab] at (0.75,0.44) {$5$};
+    \node[shlab] at (0,-1.67) {$6$};
+    \node[shlab] at (-0.75,0.44) {$7$};
+  \end{scope}
+  \begin{scope}[shift={(11.8,0)}, scale=0.55]
+    \draw[shad] (0.00,0.65) .. controls (-1.47,1.46) and (-1.47,-1.46) .. (0.00,-0.65);
+    \draw[shad] (0.00,0.65) .. controls (1.47,1.46) and (1.47,-1.46) .. (0.00,-0.65);
+    \draw[shad] (0.00,0.65) .. controls (0.51,0.37) and (0.51,-0.37) .. (0.00,-0.65);
+    \draw[shad] (0.00,0.65) .. controls (-0.51,0.37) and (-0.51,-0.37) .. (0.00,-0.65);
+    \node[shlab] at (-1.3,0) {$1$};
+    \node[shlab] at (1.3,0) {$3$};
+    \node[shlab] at (0.19,0) {$5$};
+    \node[shlab] at (-0.58,0) {$7$};
+  \end{scope}
+  \begin{scope}[shift={(11.8,-3.25)}, scale=0.55]
+    \draw[shad] (0,0.65) .. controls (1.47,1.46) and (1.47,-1.46) .. (0,-0.65);
+    \draw[shad] (0,0.65) .. controls (-1.47,1.46) and (-1.47,-1.46) .. (0,-0.65);
+    \draw[shad] (0,0.65) .. controls (-0.51,0.37) and (-0.51,-0.37) .. (0,-0.65);
+    \draw[shad] (0,0.65) .. controls (0.51,0.37) and (0.51,-0.37) .. (0,-0.65);
+    \node[shlab] at (1.3,0) {$5$};
+    \node[shlab] at (-1.3,0) {$7$};
+    \node[shlab] at (-0.19,0) {$1$};
+    \node[shlab] at (0.58,0) {$3$};
+  \end{scope}
+  \begin{scope}[shift={(5.9,-3.25)}, scale=0.55]
+    \draw[shad] (0,1.14) .. controls (1.08,1.70) and (2.01,0.10) .. (0.98,-0.56);
+    \draw[hotseg] (-0.98,-0.56) .. controls (0.04,-1.22) and (-0.04,-1.22) .. (0.98,-0.56);
+    \draw[shad] (0,1.14) .. controls (-1.08,1.70) and (-2.01,0.10) .. (-0.98,-0.56);
+    \draw[shad] (0,1.14) .. controls (-1.08,0.58) and (-1.04,0.65) .. (-0.98,-0.56);
+    \draw[hotseg] (-0.98,-0.56) .. controls (-0.92,-1.78) and (0.92,-1.78) .. (0.98,-0.56);
+    \draw[shad] (0,1.14) .. controls (1.08,0.58) and (1.04,0.65) .. (0.98,-0.56);
+    \node[shlab] at (1.45,0.84) {$5$};
+    \node[shlab] at (0,-0.87) {$6$};
+    \node[shlab] at (-1.45,0.84) {$7$};
+    \node[shlab] at (-0.75,0.44) {$1$};
+    \node[shlab] at (0,-1.67) {$2$};
+    \node[shlab] at (0.75,0.44) {$3$};
+  \end{scope}
+  \begin{scope}[shift={(0,-3.25)}, scale=0.55]
+    \draw[shad] (0,1.20) .. controls (0.89,1.66) and (1.96,-0.24) .. (1.18,-0.86);
+    \draw[shad] (-1.18,-0.86) .. controls (-0.03,-1.77) and (0.03,-1.77) .. (1.18,-0.86);
+    \draw[shad] (0,1.20) .. controls (-0.89,1.66) and (-1.96,-0.24) .. (-1.18,-0.86);
+    \draw[hotseg] (0,1.20) .. controls (0.65,0.87) and (0.33,0.67) .. (0,0.02);
+    \draw[shad] (0,0.02) .. controls (-0.28,-0.53) and (-1.15,-0.25) .. (-1.18,-0.86);
+    \draw[shad] (-1.18,-0.86) .. controls (-1.25,-2.32) and (1.25,-2.32) .. (1.18,-0.86);
+    \draw[shad] (0,0.02) .. controls (0.28,-0.53) and (1.15,-0.25) .. (1.18,-0.86);
+    \draw[hotseg] (0,1.20) .. controls (-0.65,0.87) and (-0.33,0.67) .. (0,0.02);
+    \node[shlab] at (1.38,0.67) {$5$};
+    \node[shlab] at (0,-1.35) {$6$};
+    \node[shlab] at (-1.05,0.48) {$7$};
+    \node[shlab] at (0.56,0.69) {$8$};
+    \node[shlab] at (-0.74,-0.21) {$1$};
+    \node[shlab] at (0,-2.15) {$2$};
+    \node[shlab] at (0.63,-0.58) {$3$};
+    \node[shlab] at (-0.56,0.69) {$4$};
+  \end{scope}
+  % $Q_0=Q$
+  \node[qv] (q01) at (1.45,0) {$1$};
+  \node[qv] (q02) at (3.24,-0.74) {$2$};
+  \node[qv] (q03) at (2.5,1.05) {$3$};
+  \node[qv] (q04) at (1.76,-0.74) {$4$};
+  \node[qv] (q05) at (3.55,0) {$5$};
+  \node[qv] (q06) at (1.76,0.74) {$6$};
+  \node[qv] (q07) at (2.5,-1.05) {$7$};
+  \node[qv] (q08) at (3.24,0.74) {$8$};
+  \draw[qa] (q01) -- (q03);
+  \draw[qa] (q01) -- (q07);
+  \draw[qa] (q02) -- (q05);
+  \draw[qa] (q03) -- (q06);
+  \draw[qa] (q03) -- (q08);
+  \draw[qa] (q04) -- (q01);
+  \draw[qa] (q05) -- (q03);
+  \draw[qa] (q05) -- (q07);
+  \draw[qa] (q06) -- (q01);
+  \draw[qa] (q07) -- (q02);
+  \draw[qa] (q07) -- (q04);
+  \draw[qa] (q08) -- (q05);
+  \node[font=\footnotesize, anchor=south west] at (3.22,0.78) {$Q_0=Q$};
+  % $Q_1$
+  \node[qv] (q11) at (7.35,0) {$1$};
+  \node[qv] (q12) at (9.14,-0.74) {$2$};
+  \node[qv] (q13) at (8.4,1.05) {$3$};
+  \node[qg] (q14) at (7.66,-0.74) {$4$};
+  \node[qv] (q15) at (9.45,0) {$5$};
+  \node[qv] (q16) at (7.66,0.74) {$6$};
+  \node[qv] (q17) at (8.4,-1.05) {$7$};
+  \node[qg] (q18) at (9.14,0.74) {$8$};
+  \draw[qa] (q11) -- (q13);
+  \draw[qa] (q11) -- (q14);
+  \draw[qa] (q12) -- (q15);
+  \draw[qa] (q13) -- (q16);
+  \draw[qa] (q14) -- (q17);
+  \draw[qa] (q15) -- (q17);
+  \draw[qa] (q15) -- (q18);
+  \draw[qa] (q16) -- (q11);
+  \draw[qa] (q17) -- (q12);
+  \draw[qa] (q18) -- (q13);
+  \node[font=\footnotesize, anchor=south west] at (9.12,0.78) {$Q_1$};
+  % $Q_2$
+  \node[qv] (q21) at (13.25,0) {$1$};
+  \node[qg] (q22) at (15.04,-0.74) {$2$};
+  \node[qv] (q23) at (14.3,1.05) {$3$};
+  \node[qg] (q24) at (13.56,-0.74) {$4$};
+  \node[qv] (q25) at (15.35,0) {$5$};
+  \node[qg] (q26) at (13.56,0.74) {$6$};
+  \node[qv] (q27) at (14.3,-1.05) {$7$};
+  \node[qg] (q28) at (15.04,0.74) {$8$};
+  \draw[qa] (q21) -- (q24);
+  \draw[qa] (q21) -- (q26);
+  \draw[qa] (q22) -- (q27);
+  \draw[qa] (q24) -- (q27);
+  \draw[qa] (q25) -- (q22);
+  \draw[qa] (q25) -- (q28);
+  \draw[qa] (q26) -- (q23);
+  \draw[qa] (q28) -- (q23);
+  \node[font=\footnotesize, anchor=south west] at (15.02,0.78) {$Q_2$};
+  % $Q_3$
+  \node[qv] (q31) at (13.25,-3.25) {$1$};
+  \node[qg] (q32) at (15.04,-3.99) {$2$};
+  \node[qv] (q33) at (14.3,-2.2) {$3$};
+  \node[qg] (q34) at (13.56,-3.99) {$4$};
+  \node[qv] (q35) at (15.35,-3.25) {$5$};
+  \node[qg] (q36) at (13.56,-2.51) {$6$};
+  \node[qv] (q37) at (14.3,-4.3) {$7$};
+  \node[qg] (q38) at (15.04,-2.51) {$8$};
+  \draw[qa] (q32) -- (q35);
+  \draw[qa] (q33) -- (q36);
+  \draw[qa] (q33) -- (q38);
+  \draw[qa] (q34) -- (q31);
+  \draw[qa] (q36) -- (q31);
+  \draw[qa] (q37) -- (q32);
+  \draw[qa] (q37) -- (q34);
+  \draw[qa] (q38) -- (q35);
+  \node[font=\footnotesize, anchor=south west] at (15.02,-2.47) {$Q_3$};
+  % $Q_4$
+  \node[qv] (q41) at (7.35,-3.25) {$1$};
+  \node[qv] (q42) at (9.14,-3.99) {$2$};
+  \node[qv] (q43) at (8.4,-2.2) {$3$};
+  \node[qg] (q44) at (7.66,-3.99) {$4$};
+  \node[qv] (q45) at (9.45,-3.25) {$5$};
+  \node[qv] (q46) at (7.66,-2.51) {$6$};
+  \node[qv] (q47) at (8.4,-4.3) {$7$};
+  \node[qg] (q48) at (9.14,-2.51) {$8$};
+  \draw[qa] (q41) -- (q46);
+  \draw[qa] (q42) -- (q47);
+  \draw[qa] (q43) -- (q41);
+  \draw[qa] (q43) -- (q48);
+  \draw[qa] (q44) -- (q41);
+  \draw[qa] (q45) -- (q42);
+  \draw[qa] (q46) -- (q43);
+  \draw[qa] (q47) -- (q44);
+  \draw[qa] (q47) -- (q45);
+  \draw[qa] (q48) -- (q45);
+  \node[font=\footnotesize, anchor=south west] at (9.12,-2.47) {$Q_4$};
+  % $Q_5=Q_t$
+  \node[qv] (q51) at (1.45,-3.25) {$1$};
+  \node[qv] (q52) at (3.24,-3.99) {$2$};
+  \node[qv] (q53) at (2.5,-2.2) {$3$};
+  \node[qv] (q54) at (1.76,-3.99) {$4$};
+  \node[qv] (q55) at (3.55,-3.25) {$5$};
+  \node[qv] (q56) at (1.76,-2.51) {$6$};
+  \node[qv] (q57) at (2.5,-4.3) {$7$};
+  \node[qv] (q58) at (3.24,-2.51) {$8$};
+  \draw[qa] (q51) -- (q54);
+  \draw[qa] (q51) -- (q56);
+  \draw[qa] (q52) -- (q57);
+  \draw[qa] (q53) -- (q51);
+  \draw[qa] (q53) -- (q55);
+  \draw[qa] (q54) -- (q57);
+  \draw[qa] (q55) -- (q52);
+  \draw[qa] (q55) -- (q58);
+  \draw[qa] (q56) -- (q53);
+  \draw[qa] (q57) -- (q51);
+  \draw[qa] (q57) -- (q55);
+  \draw[qa] (q58) -- (q53);
+  \node[font=\footnotesize, anchor=south west] at (3.22,-2.47) {$Q_5=Q_t$};
+  \draw[movearrow] (3.9,0) -- node[above, font=\footnotesize] {$\mu_4\mu_8$} (4.9,0);
+  \draw[movearrow] (9.8,0) -- node[above, font=\footnotesize] {$\mu_2\mu_6$} (10.95,0);
+  \draw[movearrow] (14.3,-1.35) -- node[right, font=\footnotesize] {$\mu_1\mu_5\mu_3\mu_7$} (14.3,-1.9);
+  \draw[movearrow] (10.95,-3.25) -- node[above, font=\footnotesize] {$\mu_2\mu_6$} (9.8,-3.25);
+  \draw[movearrow] (4.9,-3.25) -- node[above, font=\footnotesize] {$\mu_4\mu_8$} (3.9,-3.25);
+  \draw[-{Stealth[length=1.8mm]}, dashed, black!50, line width=0.6pt] (2.5,-1.35) -- node[right, font=\scriptsize, text=black!60] {$\sigma(\,\cdot\,)^{\mathrm{op}}$} (2.5,-1.9);
+  \draw[-{Stealth[length=1.8mm]}, dashed, black!50, line width=0.6pt] (8.4,-1.35) -- node[right, font=\scriptsize, text=black!60] {$\sigma(\,\cdot\,)^{\mathrm{op}}$} (8.4,-1.9);
+\end{tikzpicture}}
+
+%% ------------------------------------------------------------------  title figure: 4_1 with the clocked state rel. segment 1,
+%%  segments coloured by layer: K(0) = {1,3,4,6,7} grey (segment 1 dashed, the cut), K(1) = {2,5,8} red;
+%%  dim T(1) = e_2+e_5+e_8. Markers = maximal (clocked) state S_max, with M(S_max) = T(1).
+\newcommand{\figFigEightState}{%
+\begin{tikzpicture}[stmk/.style={circle, fill=black, draw=white, line width=0.7pt, inner sep=0pt, minimum size=7.5pt}]
+  \draw[cutknot] (0.00,2.20) .. controls (-1.63,3.04) and (-3.59,-0.45) .. (-2.16,-1.58);
+  \draw[knot,layer1] (2.16,-1.58) .. controls (0.06,-3.25) and (-0.06,-3.25) .. (-2.16,-1.58);
+  \draw[knot,layer0] (0.00,2.20) .. controls (1.63,3.04) and (3.59,-0.45) .. (2.16,-1.58);
+  \draw[knot,layer0] (0.00,2.20) .. controls (-1.19,1.59) and (-0.61,1.23) .. (0.00,0.04);
+  \draw[knot,layer1] (0.00,0.04) .. controls (0.52,-0.97) and (2.10,-0.45) .. (2.16,-1.58);
+  \draw[knot,layer0] (2.16,-1.58) .. controls (2.29,-4.25) and (-2.29,-4.25) .. (-2.16,-1.58);
+  \draw[knot,layer0] (0.00,0.04) .. controls (-0.52,-0.97) and (-2.10,-0.45) .. (-2.16,-1.58);
+  \draw[knot,layer1] (0.00,2.20) .. controls (1.19,1.59) and (0.61,1.23) .. (0.00,0.04);
+  % over-strands: top (8 over, then 1), middle (4, 5), right (3, 2), left (7, 6)
+  \draw[gap] (0.00,2.20) .. controls (0.29,2.05) and (0.47,1.92) .. (0.57,1.79);
+  \draw[knot,layer1] (0.00,2.20) .. controls (0.29,2.05) and (0.47,1.92) .. (0.57,1.79);
+  \draw[gap] (0.00,2.20) .. controls (-0.39,2.40) and (-0.80,2.35) .. (-1.18,2.15);
+  \draw[cutknot] (0.00,2.20) .. controls (-0.39,2.40) and (-0.80,2.35) .. (-1.18,2.15);
+  \draw[gap] (-0.41,0.77) .. controls (-0.29,0.57) and (-0.15,0.33) .. (0.00,0.04);
+  \draw[knot,layer0] (-0.41,0.77) .. controls (-0.29,0.57) and (-0.15,0.33) .. (0.00,0.04);
+  \draw[gap] (0.00,0.04) .. controls (0.12,-0.20) and (0.31,-0.35) .. (0.52,-0.46);
+  \draw[knot,layer1] (0.00,0.04) .. controls (0.12,-0.20) and (0.31,-0.35) .. (0.52,-0.46);
+  \draw[gap] (2.65,-0.45) .. controls (2.65,-0.90) and (2.50,-1.31) .. (2.16,-1.58);
+  \draw[knot,layer0] (2.65,-0.45) .. controls (2.65,-0.90) and (2.50,-1.31) .. (2.16,-1.58);
+  \draw[gap] (2.16,-1.58) .. controls (1.65,-1.98) and (1.26,-2.29) .. (0.93,-2.49);
+  \draw[knot,layer1] (2.16,-1.58) .. controls (1.65,-1.98) and (1.26,-2.29) .. (0.93,-2.49);
+  \draw[gap] (-1.89,-1.01) .. controls (-2.04,-1.13) and (-2.14,-1.31) .. (-2.16,-1.58);
+  \draw[knot,layer0] (-1.89,-1.01) .. controls (-2.04,-1.13) and (-2.14,-1.31) .. (-2.16,-1.58);
+  \draw[gap] (-1.57,-3.05) .. controls (-1.95,-2.71) and (-2.19,-2.22) .. (-2.16,-1.58);
+  \draw[knot,layer0] (-1.57,-3.05) .. controls (-1.95,-2.71) and (-2.19,-2.22) .. (-2.16,-1.58);
+  \fEightLabels
+  % clocked state: regions {3,5,8}, {4,8}, {2,6}, {2,5,7}; the regions {1,3,6}, {1,4,7} at segment 1 stay empty
+  \foreach \p in {{0.64,2.04},{0,0.54},{1.95,-2.04},{-1.70,-1.37}} {\node[stmk] at (\p) {};}
+\end{tikzpicture}}
+\newcommand{\statekey}{\raisebox{0.45ex}{\tikz\fill (0,0) circle (2.1pt);}}
+
+%% ------------------------------------------------------------------  proof of [BS24, Thms 1.3, 1.5], bigon case
+%%  seeds along mu = mu_1 mu_2 mu' mu_2 mu_1 ([BS24, (5.14)]); mu' is the mutation sequence of K-bar,
+%%  the diagram obtained from K by reducing the bigon 1,2
+\newcommand{\figInduction}{%
+\begin{tikzpicture}
+  \node (S0) at (0,0) {$\Sigma_0$};
+  \node (S1) at (2.7,0) {$\Sigma_{t_1}$};
+  \node (S2) at (6.5,0) {$\Sigma_{t_2}$};
+  \node (St) at (9.2,0) {$\Sigma_t$};
+  \draw[movearrow] (S0) -- node[above, font=\footnotesize] {$\mu_1\mu_2$} (S1);
+  \draw[movearrow, blue!60!black, line width=1.1pt] (S1) -- node[above, font=\footnotesize] {$\mu'$} (S2);
+  \draw[movearrow] (S2) -- node[above, font=\footnotesize] {$\mu_2\mu_1$} (St);
+  \draw[decorate, decoration={brace, mirror, amplitude=4pt}, black!60] ($(S1.south west)+(0,-0.02)$) -- ($(S2.south east)+(0,-0.02)$)
+     node[midway, below=4pt, font=\scriptsize, text=blue!50!black] {induction: knot cluster of $\overline K$ (bigon $1,2$ reduced)};
+  \draw[-{Stealth[length=2mm]}, dashed, red!70!black, line width=0.7pt] (S1.north) to[bend right=28]
+     node[above, font=\scriptsize] {$\psi$: change of initial seed} (S0.north);
+\end{tikzpicture}}
+%%  subposets of the posets of Kauffman states on the segments at the bigon ([BS24, Fig. 14]): linear posets
+%%  with edge weights 6,5,1,4,3,2,6 (K) and 6,5,4,3,6 (K-bar); K-bar's is obtained by contracting the edges 1, 2
+\newcommand{\figChains}{%
+\begin{tikzpicture}[cv/.style={circle, fill=black, inner sep=0pt, minimum size=2.4pt},
+                    el/.style={font=\scriptsize, inner sep=1pt}, ce/.style={line width=0.8pt, black!60},
+                    he/.style={line width=1.4pt, red!75!black}]
+  \foreach \k in {0,...,7} \node[cv] (a\k) at (0,0.235*\k) {};
+  \foreach \k/\l/\s in {0/6/ce,1/5/ce,2/1/he,3/4/ce,4/3/ce,5/2/he,6/6/ce}
+     {\pgfmathtruncatemacro{\n}{\k+1}\draw[\s] (a\k) -- node[el, left] {$\l$} (a\n);}
+  \foreach \k in {0,...,5} \node[cv] (b\k) at (2.0,0.329*\k) {};
+  \foreach \k/\l in {0/6,1/5,2/4,3/3,4/6}
+     {\pgfmathtruncatemacro{\n}{\k+1}\draw[ce] (b\k) -- node[el, right] {$\l$} (b\n);}
+  \node[font=\scriptsize] at (0,-0.23) {$\vdots$}; \node[font=\scriptsize] at (0,1.88) {$\vdots$};
+  \node[font=\scriptsize] at (2.0,-0.23) {$\vdots$}; \node[font=\scriptsize] at (2.0,1.88) {$\vdots$};
+  \node[font=\small] at (0,-0.56) {$K$}; \node[font=\small] at (2.0,-0.56) {$\overline K$};
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt] (0.42,1.25) -- node[above, font=\tiny, align=center] {contract\\ $1,2$} (1.6,1.25);
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt, dashed, red!70!black] (1.6,0.55) -- node[below, font=\scriptsize] {$\psi$} (0.42,0.55);
+\end{tikzpicture}}
+
+
+%% ----------------------------------------------------------- title data
+\title{Knot invariants inside cluster algebras}
+\subtitle{after Bazier-Matte and Schiffler}
+\author{}               % your name
+\date{}                 % seminar and date
+
+\begin{document}
+
+%% ===================================================================== 1  (0:00-0:30)
+\begin{frame}
+  \begin{center}
+    \vspace*{3mm}
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+    \vspace*{1mm}
+    {\usebeamercolor[fg]{title}\small\insertsubtitle\par}
+    \vspace*{1mm}
+    {\small\insertauthor\par}
+    \vspace*{2mm}
+    \begin{tikzpicture}
+      \node (K) at (0,0) {\scalebox{0.58}{\figFigEightState}};
+      \node (Q) at (5.8,0) {\scalebox{0.58}{\figFigEightQuiver}};
+      \draw[movearrow] ($(K.east)+(0.2,0)$) -- node[above] {$K\mapsto Q$} ($(Q.west)+(-0.2,0)$);
+      \node[below=-1mm of K, font=\scriptsize] {\onionkey{layer0}\,$0$\quad \onionkey{layer1}\,$1$\quad \onionkey{cutknot}\,$i=1$\quad \statekey\,$S_{\max}$};
+    \end{tikzpicture}\\[1mm]
+    {\small Every knot diagram gives a quiver. One cluster of its cluster algebra\\
+    recovers the Alexander polynomial from every one of its variables.\par}
+    \vspace*{1mm}{\footnotesize\color{gray}\insertdate}
+  \end{center}
+\end{frame}
+
+%% ===================================================================== 2  (0:30-1:30)
+\begin{frame}{Kauffman states}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \vspace*{2mm}
+      \scalebox{1.15}{\figTransposition}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \small
+      \[
+        S:\ \{\text{crossings}\}\ \xrightarrow{\ \sim\ }\ \{\text{regions}\}\setminus\{R_i,R_i'\}
+      \]
+      \[
+        w(S)=\prod_{(x,R)\in S} w(x,R),\qquad w(S')=w(j)\,w(S)
+      \]
+      \[
+        \Delta_K(t)=\sum_{S}(-1)^{b(S)}\,w(S)\Big|_{W=t^{1/2},\;B=t^{-1/2}}
+      \]
+    \end{column}
+  \end{columns}
+  \vspace*{1mm}
+  \begin{points}
+    \item Fix a segment $i$; its two regions $R_i,R_i'$ stay empty, and the other $n$ regions match the $n$ crossings.
+    \item A \emph{state} puts one marker at each crossing, in a corner, with exactly one marker in every other region.
+    \item Let $x,y$ be the ends of $j$, with $R_1\to R_2$ clockwise around $x$. A \emph{counterclockwise transposition} at $j$ replaces the markers $(x,R_2),(y,R_1)$ by $(x,R_1),(y,R_2)$. Set $S_1<S_2$ if a sequence of these takes $S_1$ to $S_2$. This is a lattice; its maximum, the clocked state, admits none.
+    \item Corners weigh $1$, $W$ or $B$. A transposition at $j$ multiplies the weight by $w(j)$, depending only on $j$, and flips the sign $(-1)^{b(S)}$.
+  \end{points}
+  \src{[Kau83]; [BS22, \S3, Thm.~3.2]}
+\end{frame}
+
+%% ===================================================================== 3  (1:30-2:45)
+\begin{frame}{The knot quiver}
+  \begin{center}
+    \begin{tikzpicture}
+      \node (L) at (0,0) {\scalebox{1.0}{\figLocalRule}};
+      \node (F) at (4.9,0) {\scalebox{0.53}{\figFigEightQuiver}};
+      \node (T) at (10.3,0) {\scalebox{0.53}{\figTrefoilQuiver}};
+      \node[below=0mm of L] {$\omega_p$};
+      \node[below=-2.5mm of F] {$4_1$};
+      \node[below=-2.5mm of T] {$3_1:\ Q\sim A_3\times A_3$};
+    \end{tikzpicture}
+  \end{center}
+  \vspace*{-2mm}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item One vertex per segment, so $|Q_0|=2n$. At each crossing $p$ the four segments form a clockwise $4$-cycle $\omega_p$.
+        \item Each region $R$ gives a counterclockwise cycle $\omega_R$. Potential $W=\sum_p\omega_p-\sum_R\omega_R$; Jacobian algebra $B=\Jac(Q,W)$.
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item A bigon gives a $2$-cycle (dashed). Deleting the $2$-cycles does not change $B$, and leaves the initial quiver of $\mathcal A(K)$.
+        \item $Q$ ignores over/under and depends on the diagram, not the knot. The trefoil gives two oriented triangles: $\mathcal A(3_1)$ has finite type.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS22, \S4]; [BS24, Def.~1.1]; [FZ03]}
+\end{frame}
+
+%% ===================================================================== 4  (2:45-4:00)
+\begin{frame}{Peeling the diagram}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \centering
+      \scalebox{0.78}{\figOnion}\\[1mm]
+      {\small\onionkey{layer0}\,$0$\quad \onionkey{layer1}\,$1$\quad \onionkey{layer2}\,$2$\quad \onionkey{cutknot}\,$i=7$}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \vspace*{-2mm}
+      \small
+      \[
+        \dim T(i)_j=d\iff j\in K(d)
+      \]
+      \[
+        \dimv T(7)=e_2+e_3+e_4+e_6+e_8+e_{10}+2(e_5+e_9)
+      \]
+      \[
+        T(i)_\alpha\in\Big\{\ \mathbf 1,\ \ J,\ \ \begin{bmatrix}\mathbf 1\\ 0\end{bmatrix},\ \ \begin{bmatrix}0 & \mathbf 1\end{bmatrix}\ \Big\},
+        \qquad
+        J=\left[\begin{smallmatrix}0&1&&\\&\ddots&\ddots&\\&&0&1\\&&&0\end{smallmatrix}\right]
+      \]
+      \begin{points}
+        \item Cut $K$ open at $i$ and peel off one boundary layer at a time: $K(d)$ is the $d$-th layer, and $T(i)$ has dimension $d$ there.
+        \item Each arrow acts by an identity, a Jordan block, an inclusion or a projection, so that every chordless cycle acts by $J$. Each $T(i)$ is indecomposable.
+        \item \thm{Symmetry} [BS24, Thm.~1.7]: $\dim T(i)_j=\dim T(j)_i$.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS22, \S5]; [BS24, \S1.2, Thm.~1.7, Ex.~1.15]}
+\end{frame}
+
+%% ===================================================================== 5  (4:00-5:30)
+\begin{frame}{Kauffman states $=$ submodules}
+  \begin{columns}[T]
+    \begin{column}{0.6\textwidth}
+      \centering
+      \vspace*{1mm}
+      \scalebox{0.95}{\figStateLattice}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{points}
+        \item \thm{Theorem} [BS22]: the lattice of states relative to $i$ is isomorphic to the lattice of submodules of $T(i)$.
+        \item An edge, a transposition at $j$, adds one copy of the simple module $S(j)$.
+        \item In general $F_M=\sum_{\mathbf e}\chi(\Gr_{\mathbf e}M)\,\mathbf y^{\mathbf e}$ is hard to compute. Here each $\Gr_{\mathbf e}T(i)$ is a point or empty, so
+        \[
+          F_{T(i)}=\sum_{L\subseteq T(i)}\mathbf y^{\dimv L}.
+        \]
+      \end{points}
+    \end{column}
+  \end{columns}
+  \vspace*{-3mm}
+  \[
+    F_{T(1)}=1+y_5+y_2y_5+y_5y_8+y_2y_5y_8\qquad\text{\footnotesize(one monomial per state: the blue labels)}
+  \]
+  \src{[BS22, Thm.~1.2, \S6]; [DWZ10]}
+\end{frame}
+
+%% ===================================================================== 6  (5:30-6:30)
+\begin{frame}{Paper I: the Alexander polynomial}
+  \begin{columns}[T]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \vspace*{1mm}
+      \figSpecRule\\[2mm]
+      $\displaystyle\Delta_K=F_{T(i)}\big|_t\quad\forall\, i$
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node (A) at (0,0) {\scalebox{0.5}{\figFigEight}};
+        \node (B) at (5.0,0) {\scalebox{0.5}{\figFigEightSwitched}};
+        \node[anchor=north west, font=\small] at (A.north west) {$4_1$};
+        \node[anchor=north east, font=\small] at (B.north east) {$0_1$};
+        \draw[movearrow, red!70!black] ($(A.east)+(0.1,0.4)$) -- ($(B.west)+(-0.1,0.4)$);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace*{-2mm}
+  {\footnotesize
+  \begin{align*}
+    4_1:&\quad (y_2,y_5,y_8)\mapsto(-t,-t^{-1},-t), & F_{T(1)}\big|_t&=1-t^{-1}+1+1-t=3-t-t^{-1}\\
+    0_1:&\quad (y_2,y_5,y_8)\mapsto(-t,-t^{-1},-1), & F_{T(1)}\big|_t&=1-t^{-1}+1+t^{-1}-1=1
+  \end{align*}}
+  \vspace*{-4mm}
+  \begin{points}
+    \item $Q$, $T(i)$ and $F_{T(i)}$ see only the shadow; over/under enters only through the $y_j$. Switching the circled crossing keeps $F_{T(1)}$, sends $y_8\mapsto-1$, and gives $1$: the unknot.
+    \item \thm{Proof idea}: each transposition at $j$ multiplies $(-1)^{b(S)}w(S)$ by $-w(j)=y_j|_t$.
+  \end{points}
+  \src{[BS22, Thm.~1.1, (1), \S7, Ex.~9.1]}
+\end{frame}
+
+%% ===================================================================== 7  (6:30-7:30)
+\begin{frame}{Paper II: the knot cluster}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{3.5pt}
+      \begin{tabular}{@{}c c l@{}}
+        $i$ & $\sigma(i)$ & $F_{x_{i;t}}=F_{T(\sigma(i))}$\\ \hline
+        $1$ & $5$ & $1+y_1+y_1y_4+y_1y_6+y_1y_4y_6$\\
+        $2$ & $6$ & $1+y_4+y_4y_7+y_4y_5y_7+y_4y_5y_7y_8$\\
+        $3$ & $7$ & $1+y_6+y_8+y_6y_8+y_3y_6y_8$\\
+        $4$ & $8$ & $1+y_2+y_2y_7+y_1y_2y_7+y_1y_2y_6y_7$\\
+        $5$ & $1$ & $1+y_5+y_2y_5+y_5y_8+y_2y_5y_8$\\
+        $6$ & $2$ & $1+y_8+y_3y_8+y_1y_3y_8+y_1y_3y_4y_8$\\
+        $7$ & $3$ & $1+y_2+y_4+y_2y_4+y_2y_4y_7$\\
+        $8$ & $4$ & $1+y_6+y_3y_6+y_3y_5y_6+y_2y_3y_5y_6$\\ \hline
+      \end{tabular}
+      \[
+        F_{x_{i;t}}\Alex\ueq 3-t-t^{-1}\quad\forall\, i
+      \]
+      \vspace*{-4mm}
+      \begin{center}
+        Eight different polynomials, one Alexander polynomial\\ ($f\ueq g$: equal up to $\pm t^m$).
+      \end{center}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \vspace*{1mm}
+      \scalebox{0.86}{\figSeeds}
+      \begin{points}
+        \item \thm{Theorem 1.3}: $\mathcal A(K)$ has a seed $\Sigma_t$ with $x_{i;t}\Alex=\Delta_K$ for every $i$: the \emph{knot cluster}.
+        \item $\sigma:Q\xrightarrow{\sim}Q_t^{\mathrm{op}}$ with $\sigma^2=1$; $\varphi_\sigma$ is a cluster automorphism with $\varphi_\sigma^2=1$.
+        \item \thm{Theorem 1.5}: $F_{x_{i;t}}=F_{T(\sigma(i))}$. So the $2n$ modules $T(i)$ are compatible: together they form one cluster.
+        \item $Q$ is usually not of finite mutation type; everything is controlled along one well-chosen $\mu$.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS24, Thm.~1.3, Thm.~1.5, \S4.1]}
+\end{frame}
+
+%% ===================================================================== 8  (7:30-8:45)
+\begin{frame}{Finding the knot cluster}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \scalebox{0.74}{\figReduction}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small
+      \[
+        \mu=\mu_{\mathrm{red}}\;\mu_{\mathrm{Hopf}}\;\overleftarrow{\mu^{\sigma}_{\mathrm{red}}}
+      \]
+      \[
+        (j,k)\ \rightsquigarrow\ \mu_j\mu_k,\quad (j\ k)\in\sigma
+      \]
+    \end{column}
+  \end{columns}
+  \begin{columns}[c]
+    \begin{column}{0.66\textwidth}
+      \centering
+      \scalebox{0.62}{\figRDthree}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \small
+      \[
+        \text{RD3}\ \rightsquigarrow\ (i,j,k,i,j,k,j,k,j)
+      \]
+      \[
+        \text{Borromean}:\ |\mu|=38
+      \]
+    \end{column}
+  \end{columns}
+  \vspace*{1mm}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item A bigon reduction replaces a bigon by one crossing: in $\mathcal A(K)$, the mutations $\mu_j\mu_k$; $\sigma$ swaps $j,k$.
+        \item Reduce to the Hopf link, mutate at its four segments, then undo the reduction in reverse, with labels moved by $\sigma$.
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item An RD3 move slides a segment across a crossing, ignoring over/under (it may change the link): nine mutations.
+        \item \thm{Theorem 1.6}: every diagram has a bigon or an admissible sequence of RD3 moves that creates one.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS24, \S1.2, \S4, Thm.~1.6, (5.1)]}
+\end{frame}
+
+%% ===================================================================== 9  (8:45-10:15)
+\begin{frame}{Example: the figure-eight}
+  \vspace*{-1mm}
+  \makebox[\textwidth][c]{\resizebox{14.8cm}{!}{\figEightLoop}}
+  {\small
+  \[
+    \mu=(4,8,2,6\mid 1,5,3,7\mid 2,6,4,8),\qquad \sigma=(4\,8)(2\,6)(1\,5)(3\,7),\qquad Q_{5-k}=\sigma(Q_k)^{\mathrm{op}}
+  \]}
+  \vspace*{-3mm}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}[\scriptsize]
+        \item Top: reduce. Right: reflect at the Hopf link. Bottom: rebuild the mirror image, with labels $\sigma(i)$.
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}[\scriptsize]
+        \item Grey vertices are not in the diagram beside the quiver; the white part is that diagram's quiver.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS24, \S4.1, Fig.~4, Rem.~4.1]}
+\end{frame}
+
+%% ===================================================================== 10  (10:15-12:15)
+\begin{frame}{Proof idea: Theorems 1.3 and 1.5}
+  \begin{columns}[T]
+    \begin{column}{0.72\textwidth}
+      \centering
+      \vspace*{3mm}
+      \figInduction
+    \end{column}
+    \begin{column}{0.26\textwidth}
+      \centering
+      \figChains
+    \end{column}
+  \end{columns}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Induction} on the length of $\mu$. Base case, the Hopf link: $F_{x_{i;t}}=1+y_i=F_{S(i)}=F_{T(\sigma(i))}$.
+        \item \thm{Bigon $(1,2)$}: $\mu=\mu_1\mu_2\,\mu'\,\mu_2\mu_1$. Relative to the initial seed $\Sigma_{t_1}$, induction gives $F^{t_1}_{i;t_2}=F_{\overline T(\bar\sigma(i))}$.
+        \item \thm{Change of initial seed} (separation formula): $F^{t_0}_{i;t_2}=\psi\big(F^{t_1}_{i;t_2}\big)(1+y_1)^{g_1}(1+y_2)^{g_2}$, and $\psi$ undoes the contraction of the edges $1,2$: $\psi(1+\bar y_3+\bar y_3\bar y_6)=1+y_3+y_2y_3+y_2y_3y_6$.
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Cluster variables at $1,2$}: one more mutation. Its $c$-vector comes from tropical duality, $C_t=\sigma\,G_t^{T}\sigma$, the symmetry $\dim T(i)_j=\dim T(j)_i$ and sign-coherence.
+        \item \thm{No bigon}: $\mu$ begins with an RD3 move; same argument, with a staircase structure on the Kauffman states.
+        \item \thm{Conclusion}: $x_{i;t}\Alex=F_{T(\sigma(i))}|_t=\Delta_K$ [BS22]. Via $\sigma:Q\cong Q_t^{\mathrm{op}}$, $\varphi_\sigma$ is a cluster automorphism; $\mu\mu^{\sigma}=1$.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS24, \S5, Def.~5.15, Lem.~5.16--5.19, \S5.4]; [FZ07, Thm.~3.7]; [NZ12]; [DWZ10]; [ASS12, Lem.~2.3]}
+\end{frame}
+
+%% ===================================================================== backup (not counted)
+\appendix
+%% ===================================================================== backup: consequences and open questions
+\begin{frame}{Consequences and open questions}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Reidemeister III is mutation}: $K\xrightarrow{\mathrm{R3}}K'$ gives $Q'=\mu_i\mu_j\mu_k\mu_i(Q)$; R1 and R2 change the rank.
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Murasugi}, new proof: $K$ alternating $\Rightarrow$ $\Delta_K=\pm\sum_{j=m}^{M}(-1)^jc_j\,t^j$, all $c_j>0$.
+      \end{points}
+    \end{column}
+  \end{columns}
+  \vspace*{1mm}
+  {\color{blue!45!black}\rule{\textwidth}{0.4pt}}
+  \vspace*{-1mm}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Jones?} For $2$-bridge links one knot-cluster variable also gives $V_K(t)$ [LS19]. All variables, all links?
+        \item \thm{Tilting?} Is $T=\bigoplus_i T(i)$ a tilting $B$-module, with $\End_B(T)$ of quiver $Q^{\mathrm{op}}$? [BS22, Conj.~1.3]
+        \item \thm{Braid varieties?} Positive braid closures carry cluster structures from Legendrian links and braid varieties [CW24, CGGLSS25], with quiver vertices at regions of the diagram. Is there a direct connection with $\mathcal A(K)$? [BS24, \S1.6.2]
+      \end{points}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{points}
+        \item \thm{Bordered Heegaard Floer?} $\mathrm{HFK}$ categorifies $\Delta_K$, and Ozsv\'ath--Szab\'o's bordered complex is generated by Kauffman states [OS18], like $F_{T(i)}$. Is there a bigraded differential on the submodule lattice of $T(i)$ with homology $\mathrm{HFK}$? Do $\mathcal B(n,k)$, its strands model $\mathcal A(n,k)$ [MMW20], and the crossing bimodules have counterparts in $\Jac(Q,W)$?
+        \item \thm{Khovanov?} If a Jones specialization exists, does the cluster category of $(Q,W)$ see Khovanov homology [Kho00]?
+      \end{points}
+    \end{column}
+  \end{columns}
+  \src{[BS24, Thms.~1.11, 1.12, \S1.6]; [BS22, Conj.~1.3]; [LS19]; [CW24]; [CGGLSS25]; [OS18]; [MMW20]; [Kho00]}
+\end{frame}
+
+\begin{frame}{References}
+  \tiny
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1pt}
+      \item[{[BS22]}] V.~Bazier-Matte, R.~Schiffler, \emph{Knot theory and cluster algebras}, Adv.\ Math.\ 408 (2022) 108609; arXiv:2110.14740.
+      \item[{[BS24]}] V.~Bazier-Matte, R.~Schiffler, \emph{Knot theory and cluster algebras II: the knot cluster}, arXiv:2405.16592.
+      \item[{[Kau83]}] L.~Kauffman, \emph{Formal Knot Theory}, Math.\ Notes 30, Princeton Univ.\ Press, 1983.
+      \item[{[FZ02]}] S.~Fomin, A.~Zelevinsky, \emph{Cluster algebras I: Foundations}, J.\ Amer.\ Math.\ Soc.\ 15 (2002) 497--529.
+      \item[{[FZ03]}] S.~Fomin, A.~Zelevinsky, \emph{Cluster algebras II: Finite type classification}, Invent.\ Math.\ 154 (2003) 63--121.
+      \item[{[FZ07]}] S.~Fomin, A.~Zelevinsky, \emph{Cluster algebras IV: Coefficients}, Compos.\ Math.\ 143 (2007) 112--164.
+      \item[{[DWZ10]}] H.~Derksen, J.~Weyman, A.~Zelevinsky, \emph{Quivers with potentials and their representations II}, J.\ Amer.\ Math.\ Soc.\ 23 (2010) 749--790.
+      \item[{[NZ12]}] T.~Nakanishi, A.~Zelevinsky, \emph{On tropical dualities in cluster algebras}, Contemp.\ Math.\ 565 (2012) 217--226.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}\setlength{\itemsep}{1pt}
+      \item[{[ASS12]}] I.~Assem, R.~Schiffler, V.~Shramchenko, \emph{Cluster automorphisms}, Proc.\ London Math.\ Soc.\ (3) 104 (2012) 1271--1302.
+      \item[{[LS19]}] K.~Lee, R.~Schiffler, \emph{Cluster algebras and Jones polynomials}, Selecta Math.\ 25 (2019) 58.
+      \item[{[CW24]}] R.~Casals, D.~Weng, \emph{Microlocal theory of Legendrian links and cluster algebras}, Geom.\ Topol.\ 28 (2024) 901--1000.
+      \item[{[CGGLSS25]}] R.~Casals, E.~Gorsky, M.~Gorsky, I.~Le, L.~Shen, J.~Simental, \emph{Cluster structures on braid varieties}, J.\ Amer.\ Math.\ Soc.\ 38 (2025) 369--479.
+      \item[{[OS18]}] P.~Ozsv\'ath, Z.~Szab\'o, \emph{Kauffman states, bordered algebras, and a bigraded knot invariant}, Adv.\ Math.\ 328 (2018) 1088--1198.
+      \item[{[MMW20]}] A.~Manion, M.~Marengon, M.~Willis, \emph{Strands algebras and Ozsv\'ath and Szab\'o's Kauffman-states functor}, Algebr.\ Geom.\ Topol.\ 20 (2020) 3607--3706.
+      \item[{[Kho00]}] M.~Khovanov, \emph{A categorification of the Jones polynomial}, Duke Math.\ J.\ 101 (2000) 359--426.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

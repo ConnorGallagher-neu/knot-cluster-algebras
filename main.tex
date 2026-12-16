@@ -1,0 +1,703 @@
+%% ===================================================================
+%%  main.tex -- "Knot invariants inside cluster algebras"
+%%  Expository paper on Bazier-Matte--Schiffler [BS22, BS24].
+%%  Files: main.tex, figures.tex (TikZ figures), knotcluster.bib
+%%  Build: latexmk -pdf main.tex
+%%     or: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%% ===================================================================
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage[labelformat=parens]{subcaption}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+% Blackboard bold with a lowercase k (mathalpha/libus). The fallback only
+% matters on a TeX installation without the Libertinus T1 math fonts.
+\newif\iflibusbb
+\IfFileExists{libertinust1math.sty}{\libusbbtrue}{\libusbbfalse}
+\iflibusbb
+  \usepackage[bb=libus]{mathalpha}
+\else
+  \let\origmathbb\mathbb
+  \renewcommand{\mathbb}[1]{\ifx k#1\Bbbk\else\origmathbb{#1}\fi}
+\fi
+
+% float placement: allow fuller text pages around figures
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
+\input{figures}   % TikZ styles and figure macros
+% \kcfith{h}{pic}: like \kcfit, but also caps the height at h
+\newcommand{\kcfith}[2]{\resizebox{!}{\ifdim\height>#1 #1\else\height\fi}{\kcfit{#2}}}
+
+%% ------------------------------------------------------------------ theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{theorem*}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{convention}[theorem]{Convention}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+%% ------------------------------------------------------------------ notation
+\newcommand{\A}{\mathcal{A}}                         % cluster algebra
+\newcommand{\AK}{\mathcal{A}(K)}                     % cluster algebra of a diagram
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\g}{\mathbf{g}}
+\newcommand{\dimv}{\underline{\dim}\,}               % dimension vector
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\Gr}{Gr}
+\DeclareMathOperator{\kstate}{\mathcal{S}}
+\DeclareMathOperator{\End}{End}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\uptounit}{\mathrel{\dot=}}              % equality up to \pm t^m
+\newcommand{\mured}{\mu_{\mathrm{red}}}
+\newcommand{\muHopf}{\mu_{\mathrm{Hopf}}}
+
+\title[Cluster algebras and knot theory]{Knot invariants inside cluster algebras}
+\author{Connor Gallagher}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+%% ===================================================================
+\section{Introduction}\label{sec:intro}
+%% ===================================================================
+The first connections between cluster algebras and knot theory were special to $2$-bridge links, which, like cluster variables of Dynkin type $A$, are determined by continued fractions. Using this coincidence, Lee and Schiffler realized the Jones polynomial of a $2$-bridge link as a specialization of a type $A$ cluster variable \cite{LS19}, and Nagai and Terashima did the same for the Alexander polynomial \cite{NT20}. Both constructions go through the continued fraction rather than the diagram.
+
+In \cite{BS22}, however, V\'eronique Bazier-Matte and Ralf Schiffler associate a quiver with potential to each link diagram. Let $K$ be a diagram of a prime link with $n$ crossings. The quiver $Q$ has one vertex for each of the $2n$ segments of $K$. Next they define a potential $W$ and, for each segment $i$ of $K$, an indecomposable module $T(i)$ over the Jacobian algebra. Their main theorem states that, for every segment $i$, the $F$-polynomial of $T(i)$ specializes, up to a unit, to the Alexander polynomial of $K$ \cite[Thm.~1.1]{BS22}. The proof rests on a correspondence between the submodules of $T(i)$ and Kauffman's states of $K$ \cite{Kau83}. In the sequel \cite{BS24}, they prove that the $2n$ corresponding cluster variables form a single cluster of the cluster algebra $\AK$, the \textit{knot cluster}. This cluster is obtained by a specific mutation sequence, constructed from bigon reductions and Reidemeister 3 type moves applied to the shadow of $K$ \cite[Thms.~1.3 and~1.5]{BS24}.
+
+One point should be made early: the quiver, the Jacobian algebra and the cluster algebra depend on the diagram, not on the knot, and they do not even see which strand passes over at a crossing. The knot enters only at the very end, through a specialization of the variables that records the crossings. \Cref{fig:roadmap} gives a map of both papers.
+
+\begin{figure}[htbp]
+  \centering
+  \kcfit{\figRoadmap}
+  \caption{A roadmap of \cite{BS22} (top row) and \cite{BS24} (bottom row). A diagram $K$ determines a quiver with potential and one module $T(i)$ for each segment; the submodule lattice of $T(i)$ is the lattice of Kauffman states, so $F_{T(i)}$ specializes to $\Delta_K$. The same quiver is the initial quiver of $\AK$, and the mutation sequence $\mu$ reaches a cluster whose $F$-polynomials are exactly the $F_{T(\sigma(i))}$. Theorem numbers refer to the cited papers.}
+  \label{fig:roadmap}
+\end{figure}
+
+
+%% ===================================================================
+\section{Background}\label{sec:background}
+%% ===================================================================
+
+\subsection{The Alexander polynomial and Kauffman states}\label{sec:kauffman}
+The Alexander polynomial $\Delta_K\in\mathbb{Z}[t^{\pm1/2}]$ of an oriented link $K$ \cite{Ale28} is an invariant defined only up to multiplication by a unit $\pm t^{m}$. For this reason we write $\uptounit$ in place of $=$ whenever we state a value of $\Delta$. There are several ways to compute it. The most direct is Conway's skein relation
+\[
+  \Delta_{K_+}-\Delta_{K_-}=(t^{1/2}-t^{-1/2})\,\Delta_{K_0}
+\]
+\cite{Con70}, together with the normalization $\Delta_{\mathrm{unknot}}=1$. Two values worth remembering are $\Delta\uptounit t-1+t^{-1}$ for the trefoil and $\Delta\uptounit -t+3-t^{-1}$ for the figure-eight knot.
+
+A second method, and the one that everything below grows out of, is Kauffman's state sum \cite{Kau83}. Let $K$ be a diagram without curls\footnote{A curl is a piece of the diagram that can be removed by a Reidemeister~I move.} with $n$ crossings. Then $K$ has $2n$ segments and, by Euler's formula, $n+2$ regions. Intuitively, a state is a way of matching crossings to regions. Since there are two more regions than crossings, we leave out two regions, namely the ones next to a chosen segment.
+
+More carefully, fix a segment $i$. A \textit{Kauffman state} relative to $i$ assigns to each crossing one of the four regions meeting at it, called its \textit{marker}. The assignment must give exactly one marker to every region except the two regions adjacent to $i$, which get none. Now let $j$ be a segment with endpoints $x,y$ and adjacent regions $R_1,R_2$. Label these so that going clockwise around $x$ we pass from $R_1$ to $R_2$ across $j$. Then a state with markers $(x,R_2)$ and $(y,R_1)$ can be changed to one with markers $(x,R_1)$ and $(y,R_2)$. This move is the \textit{counterclockwise transposition} at $j$ (\cref{fig:transposition}). We order the states by sequences of such transpositions. With this order, the states form a lattice with a unique minimal and a unique maximal element. This is Kauffman's clock theorem; see \cite[\S3.1]{BS22}.
+
+To turn states into a polynomial, Kauffman gives each marker a weight in $\{1,W,B\}$. The weight depends only on which of the four corners of its crossing the marker occupies, read relative to the orientations of the two strands (\cref{fig:weights}). Each state $\kstate$ then receives the product $w(\kstate)$ of the weights of its markers. It also receives the sign $\sigma(\kstate)=(-1)^{b}$, where $b$ is the exponent of $B$ in $w(\kstate)$.
+
+\begin{figure}[htbp]
+  \centering
+  \kcfit{\figKauffmanWeights}
+  \caption{Kauffman's weights at a crossing whose two strands both point upward. A marker in the top region (between the outgoing ends) or in the bottom region (between the incoming ends) has weight $B$ or $W$, depending on which strand is on top; a marker in either side region has weight $1$ \cite[\S3.2]{BS22}.}
+  \label{fig:weights}
+\end{figure}
+
+With these weights,
+\[
+  \Delta_K\uptounit\sum_{\kstate}\sigma(\kstate)\,w(\kstate)\Big|_{W=t^{1/2},\;B=t^{-1/2}}
+\]
+\cite{Kau83}, \cite[Thm.~3.2]{BS22}. In practice, what we use in \cref{sec:mainthm} is that a transposition at $j$ multiplies the weight by a factor $w(j)$ that depends only on $j$, and changes the sign.\footnote{In the table of the $w(j)$ in \cite[Fig.~4]{BS22}, $t$ and $t^{-1}$ should be exchanged \cite[App.~A.3]{BS22}.} For example, the figure-eight knot has five states relative to segment~$1$; see \cref{fig:statelattice}.
+
+\begin{figure}[htbp]
+  \centering
+  \kcfit{\figTransposition}
+  \caption{A counterclockwise transposition at the segment $j$: the markers (dots) at the two endpoints of $j$ move across $j$ to the other region adjacent to $j$. In \cref{sec:lattice} this step becomes the addition of one composition factor $S(j)$.}
+  \label{fig:transposition}
+\end{figure}
+
+\subsection{Cluster algebras and quivers with potential}\label{sec:cluster}
+We work with cluster algebras with principal coefficients in the sense of Fomin and Zelevinsky \cite{FZ02,FZ07}; see also \cite[\S2.2]{BS24}. The initial seed is $(\x,\y,Q)$, where $\x=(x_1,\dots,x_N)$, $Q$ is a quiver on $\{1,\dots,N\}$ without loops or oriented $2$-cycles, and $\y=(y_1,\dots,y_N)$ are the generators of the tropical semifield $\mathbb P$ on $y_1,\dots,y_N$. Quiver mutation $\mu_k$ is the usual one, the coefficients mutate by the rule of \cite{FZ07} for the matrix $B$ of \cref{conv:sign}, and the exchange relation reads
+\[
+  x_k\,x_k'=\frac{1}{y_k\oplus1}\Big(y_k\prod_{k\to i}x_i+\prod_{i\to k}x_i\Big),
+\]
+with $y_k$ beside the arrows leaving $k$. The cluster algebra $\A(\x,\y,Q)$ is the $\mathbb{Z}\mathbb{P}$-subalgebra of $\mathbb{Q}\mathbb{P}(x_1,\dots,x_N)$ generated by the cluster variables, which are the elements of all clusters reachable from $\x$ by mutation.
+We use the standard results freely. Every cluster variable is a Laurent polynomial in any cluster \cite[Thm.~3.1]{FZ02} with nonnegative coefficients \cite{LS15,GHKK18}. With principal coefficients, the \textit{$F$-polynomial} $F_{i;t}$ of the $i$th cluster variable $x_{i;t}$ of a seed $\Sigma_t$ is its Laurent expansion specialized at $x_1=\dots=x_N=1$. It has constant term $1$ \cite{DWZ10}. The \textit{$g$-vector} of $x_{i;t}$ is the exponent of the unique monomial in the expansion containing no $y_j$. By the separation formula \cite[Thm.~3.7 and Cor.~6.3]{FZ07}, $F_{i;t}$ and the $g$-vector together determine $x_{i;t}$ for every choice of coefficients. For the quiver $1\to2$, the non-initial $F$-polynomials are $1+y_1$, $1+y_2$ and $1+y_2+y_1y_2$. Beyond small examples, knot quivers are not even of finite mutation type \cite[\S1]{BS24}.
+
+\begin{convention}\label{conv:sign}
+For a quiver $Q$ we use the matrix $B=(b_{ij})$ with $b_{ij}=\#\{\text{arrows } j\to i\}-\#\{\text{arrows } i\to j\}$, as in \cite{DWZ08,DWZ10}, so that in the exchange relation $y_k$ multiplies the product over the arrows leaving $k$. Both \cite{BS22} and \cite{BS24} print the opposite placement of $y_k$; with that choice, the knot cluster of \cref{sec:knotcluster} has the dual $F$-polynomials, sums over quotient modules rather than submodules, which have the same Alexander specialization up to $t\leftrightarrow t^{-1}$. With the convention above, the results quoted in \cref{sec:knotcluster} hold as stated. 
+\end{convention}
+
+
+A \textit{potential} on $Q$ is a (possibly infinite) linear combination $W$ of oriented cycles in the complete path algebra $\mathbb{k}\langle\langle Q\rangle\rangle$. The cyclic derivative $\partial_\alpha$ sends a cycle $\alpha_1\cdots\alpha_d$ to $\sum_{\alpha_p=\alpha}\alpha_{p+1}\cdots\alpha_d\,\alpha_1\cdots\alpha_{p-1}$, and the \textit{Jacobian algebra} $\Jac(Q,W)$ is $\mathbb{k}\langle\langle Q\rangle\rangle$ modulo the closure of the ideal generated by the $\partial_\alpha W$ \cite{DWZ08}. A finite-dimensional module over $B=\Jac(Q,W)$ is a representation of $Q$ on which every $\partial_\alpha W$ acts by zero and long paths act by zero. Its $F$-polynomial is
+\[
+  F_M=\sum_{\mathbf e}\chi\big(\Gr_{\mathbf e}(M)\big)\,\y^{\mathbf e},
+\]
+where $\Gr_{\mathbf e}(M)$ is the quiver Grassmannian of submodules of dimension vector $\mathbf e$. For a nondegenerate potential, if $M$ is obtained from the zero representation by mutations of decorated representations along $\mu$, then $F_M$ is the $F$-polynomial of the cluster variable obtained by $\mu$ \cite{DWZ10}. In general these Euler characteristics are hard to compute; for the modules $T(i)$, however, every quiver Grassmannian is a point or empty, so the computation is straightforward.
+
+%% ===================================================================
+\section{The knot quiver}\label{sec:quiver}
+%% ===================================================================
+
+\subsection{The quiver of a diagram}\label{sec:quiver-def}
+Let $K$ be a diagram of a prime link without curls, with $n\geq2$ crossings, and write $K_0$, $K_1$ and $K_2$ for its sets of crossings, segments and regions, so $|K_1|=2n$ and $|K_2|=n+2$. The quiver $Q$ has vertex set $K_1$, and at each crossing $p$ with segments $a,b,c,d$ in clockwise order it has the clockwise $4$-cycle $\omega_p\colon a\to b\to c\to d\to a$ \cite[\S4]{BS22}. Thus there is one arrow $(p,R)$ for each crossing $p$ and region $R$ at $p$. Furthermore, each arrow lies in exactly two chordless cycles: $\omega_p$, the clockwise cycle on the four segments at $p$, and a counterclockwise cycle $\omega_R$ around $R$. A bigon gives an oriented $2$-cycle, and we delete these; this does not change the Jacobian algebra of \cref{sec:potential} \cite[\S4.1]{BS22}. The \textit{cluster algebra of $K$}, $\AK$, has principal coefficients and initial quiver $Q$ with its $2$-cycles removed \cite[Def.~1.1]{BS24}. The construction only uses the shadow of $K$: the crossing information returns only in \cref{sec:mainthm}.
+
+For the figure-eight knot (\cref{fig:fig8}), the crossing cycles are $(4,1,3,8)$, $(8,5,7,4)$, $(2,5,3,6)$ and $(6,1,7,2)$; the four triangular regions give $3$-cycles on $\{1,4,7\}$, $\{1,3,6\}$, $\{3,5,8\}$, $\{2,5,7\}$; and the bigons $\{4,8\}$, $\{2,6\}$ give $2$-cycles, whose removal leaves the $12$ arrows of \cref{fig:fig8quiver}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.45\linewidth}\centering
+    \kcfith{4.4cm}{\figFigEight}
+    \caption{}\label{fig:fig8}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.45\linewidth}\centering
+    \kcfith{4.4cm}{\figFigEightQuiver}
+    \caption{}\label{fig:fig8quiver}
+  \end{subfigure}
+  \caption{(a) The figure-eight knot, with segments labeled as in \cite[Ex.~3.1]{BS22}. (b) Its quiver over the shadow of the diagram; the dashed $2$-cycles come from the bigons and are removed.}
+  \label{fig:fig8both}
+\end{figure}
+
+\subsection{The potential and the Jacobian algebra}\label{sec:potential}
+The potential of $K$ is the difference of the two kinds of chordless cycles,
+\[
+  W=\sum_{p\in K_0}\omega_p-\sum_{R\in K_2}\omega_R,
+\]
+and the \textit{Jacobian algebra} of $K$ is $B=\Jac(Q,W)$ \cite[Def.~4.1]{BS22}; it may be infinite-dimensional \cite[Rem.~3.2]{BS24}. Here $Q$ still contains the $2$-cycles from the bigons. Removing them, and replacing the two crossing cycles at each bigon by a single $6$-cycle in $W$, gives an isomorphic algebra \cite[\S4.1]{BS22}.
+
+Every arrow of $Q$ has the form $\alpha=(p,R)$ for a crossing $p$ and a region $R$
+at $p$, and it lies in exactly one crossing cycle $\omega_p$ and exactly one region
+cycle $\omega_R$. Writing $\omega_p'$ and $\omega_R'$ for these cycles with
+$\alpha$ removed, the Jacobian relations of $B$ read
+\[
+  \partial_{(p,R)}W=\omega_p'-\omega_R' ,
+\]
+that is, going the rest of the way around the crossing equals going the rest
+of the way around the region.
+
+For instance, in the figure-eight knot the arrow $3\to8$ lies in the crossing cycle $3\to8\to4\to1\to3$ and in the region cycle $3\to8\to5\to3$, so in $B$ the path $8\to4\to1\to3$ equals the path $8\to5\to3$.
+
+\begin{example}[The trefoil]\label{ex:trefoil}
+The trefoil (\cref{fig:trefoil}) has an inner triangular region bounded by $1,3,5$, three bigons, and an outer region bounded by $2,4,6$. After removing the $2$-cycles, its quiver is two disjoint oriented triangles $1\to5\to3\to1$ and $2\to4\to6\to2$ (\cref{fig:trefoilquiver}). Each is mutation equivalent to $A_3$, so $\A(3_1)$ is of finite type $A_3\times A_3$, with $18$ cluster variables \cite{FZ03}. This is exceptional: the figure-eight quiver is mutation equivalent to an acyclic quiver of affine type $\tilde A_{4,4}$, so $\A(4_1)$ has infinitely many cluster variables \cite[\S4.1]{BS24}.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.45\linewidth}\centering
+    \kcfith{3.8cm}{\figTrefoil}
+    \caption{}\label{fig:trefoil}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.45\linewidth}\centering
+    \kcfith{3.8cm}{\figTrefoilQuiver}
+    \caption{}\label{fig:trefoilquiver}
+  \end{subfigure}
+  \caption{(a) The trefoil. (b) Its quiver: removing the dashed $2$-cycles from the bigons leaves two oriented triangles.}
+  \label{fig:trefoilboth}
+\end{figure}
+
+\begin{remark}[Reidemeister moves]\label{rem:reidemeister}
+Since $Q$ depends on the diagram, it is natural to ask how it changes under Reidemeister moves. The first two moves change the number of crossings, and hence the rank $2n$ of $\AK$, so the cluster algebra genuinely changes. The third move is better behaved: if $K'$ is obtained from $K$ (both without curls) by a Reidemeister~III move on the segments $i,j,k$, then the quiver of $K'$ is obtained from that of $K$ by mutating at $i,j,k,i$, in that order. In particular $\A(K')=\AK$, with a different initial seed \cite[Thm.~1.11]{BS24}.
+\end{remark}
+
+%% ===================================================================
+\section{The modules \texorpdfstring{$T(i)$}{T(i)} and the Alexander polynomial}\label{sec:modules}
+%% ===================================================================
+Fix a diagram $K$ of a prime link without curls, with quiver with potential $(Q,W)$ and Jacobian algebra $B$ as in \cref{sec:quiver}. In this section we construct, for every segment $i$, a $B$-module $T(i)$ whose $F$-polynomial specializes to the Alexander polynomial of $K$. The construction peels the diagram, opened at the segment $i$, one layer at a time.
+
+%% ===================================================================
+
+
+
+\subsection{Peeling the diagram}\label{sec:peeling}
+ 
+      
+
+Intuitively, we build $T(i)$ by partitioning the collection of segments recursively into ``layers''. The $0$th layer includes $i$ and all the segments $j$ which bound a common region with $i$. For the $1$st layer, $K(1)$, add all the segments which are separated from $i$ by one segment of the $0$th layer. More carefully, given two segments $i,j$, define their string dimension $\dim^{\circ}(i,j)$ as the minimal number of strands crossed by a curve connecting a point of $j$ to a point of $i$. Then the $0$th layer consists of all the $j$ with $\dim^{\circ}(i,j)=0$, and each further layer is built atop the previous one by adding segments one at a time. See \cref{fig:onion} for an illustration of a knot with three layers.
+
+There is one somewhat annoying caveat to this more intuitive way of defining the partition $K(d)$: a segment $j$ can be separated from the earlier layers by another segment of its own layer, in which case $j\in K(d)$ even though $\dim^{\circ}(i,j)=d+1$. This happens exactly when what remains of the diagram contains an enclosed sum $A\oplus[B,p]$ of two strings in the sense of Kauffman, with $j$ on the boundary of the inner string $B$ \cite[Prop.~A.5]{BS22}.
+
+  
+        
+With this somewhat awkward fix, we formally define the partition.
+\begin{definition}\label{def:layerpart}
+  Let $i$ be a fixed segment in $K_1$. We define a partition $K_1=\bigsqcup_{d\geq 0} K(d)$ recursively. First, let
+    \[
+    K(0):=\{i\}\cup \{j\in K_1 \mid j \text{ and } i \text{ bound the same region of } K\}.
+    \]
+    Assume that $K(e)$ has been defined for $0\leq e<d$. Then $K(d)$ is defined by
+    \[
+    K(d):=\Bigl\{j\in K_1\setminus \textstyle\bigcup_{e<d}K(e) \;\Bigm|\; \dim^{\circ}(i,j)=\begin{cases}
+        d, & \text{or}\\
+        d+1, &  d\geq 1 \text{ and the Caveat applies}
+        \end{cases}\Bigr\},
+    \]
+    where the Caveat is that $\dim^{\circ}(i,j)=d+1$ and the dimension curve from $j$ to $i$ must pass through one other segment of $K(d)$ in addition to $d$ segments of the earlier layers. There is a more precise statement of this definition of $K(d)$; cf.\ \cite[App.~A.2, Prop.~A.5]{BS22}.
+\end{definition}
+
+From the layer partitions, we define the dimension vectors for the quiver representations.
+\begin{definition}
+    Let $K_1=\bigsqcup_{d\geq 0} K(d)$ be the layer partition with respect to $i$, as in \cref{def:layerpart}. Let $d(i)\in\mathbb{Z}_{\geq 0}^{K_1}$ be the integral vector tracking which layer each segment is in, i.e.,
+    \[
+    d(i)_j:=d \quad\text{where } j\in K(d).
+    \]
+\end{definition}
+
+\begin{figure}[htbp]
+  \centering
+  \kcfith{4.6cm}{\figOnion}
+  \caption{The knot $6_3$, with the partition $K(d)$ for $d=0,1,2$ at segment $7$. $K(0)$ is in grey, $K(1)$ in red and $K(2)$ in blue.}
+  \label{fig:onion}
+\end{figure}
+
+\begin{definition}\label{def:Ti}
+    Let $K$ be a knot diagram, $(Q,W)$ the associated knot diagram quiver with potential, and $B=\Jac(Q,W)$ its Jacobian algebra. For each segment $i\in K_1$, let $K_1=\bigsqcup_{d\geq 0}K(d)$ be the layer partition with respect to $i$, and define a quiver representation $T(i)$ of $Q$ with the vector space
+    \[
+    T(i)_j=\mathbb{k}^{d(i)_j}
+    \]
+    at each vertex $j$ of $Q$. For each arrow $\alpha\colon j\to l$, if $d(i)_j$ and $d(i)_l$ are not equal, the linear map is the identity with a row or column of $0$s:
+    \[
+    T(i)_\alpha:=\begin{cases}
+      \begin{bmatrix}
+          0 & I_{d-1}
+      \end{bmatrix} & \text{ if } d(i)_j=d(i)_l+1=d\\
+      \begin{bmatrix}
+          I_{d-1}\\
+          0      \end{bmatrix} &\text{ if } d(i)_j+1=d(i)_l=d
+    \end{cases}    
+    \]
+
+    If instead $d(i)_j=d(i)_l=d$, then
+    \[
+    T(i)_\alpha:=\begin{cases}
+        J_d & \text{ if } \alpha=(x,R(x)) \text{ for an internal crossing } x \text{ of the } d\text{th layer},\\
+        I_d & \text{ otherwise},
+    \end{cases}
+    \]
+    where $J_d$ is the nilpotent Jordan block of size $d$. Here a crossing $x$ is \textit{internal} to the $d$th layer if all four segments at $x$ lie in it, and $R(x)$ is the region at $x$ lying inside the loop that the layer makes through $x$; see \cite[Def.~5.3 and \S5.3]{BS22} for the precise version.
+
+    Define the \textit{link diagram module} of $K$ as
+    \[
+    T:=\bigoplus_{i\in K_1}T(i).
+    \]
+\end{definition}
+
+It remains to show that $T(i)_\alpha$ is well defined, which follows from the next proposition.
+\begin{proposition}[{\cite[Prop.~5.9]{BS22}}]
+    Let $i,j,k\in K_1$, and suppose there is an arrow $\alpha\colon j\to k$ in $Q$. Then
+    \[
+    |d(i)_j-d(i)_k|\leq 1.
+    \]
+\end{proposition}
+\begin{proof}
+    Following \cite{BS22}, let $d=d(i)_j$, so that $j\in K(d)$. Since $\alpha\colon j\to k$, the segments $j,k$ bound the same region of $K$. If $k\notin K(e)$ for all $e\leq d$, then by \cref{def:layerpart} $k\in K(d+1)$, and $d(i)_j-d(i)_k=-1$. If instead $k\in K(d)\cup K(d-1)$, then $d(i)_k=d$ or $d-1$, and there is nothing to show. Lastly, if $k\in K(e)$ with $e\leq d-2$, then $j\in K(e+1)$ or $j\in K(e')$ for some $e'\leq e$; in either case $d(i)_j\leq e+1\leq d-1$, a contradiction.
+\end{proof}
+
+By the proposition, $T(i)_\alpha$ is well defined, since every arrow of $Q$ joins two segments that lie either in the same layer or in adjacent layers.
+
+By definition, $T(i)$ is a representation of $Q$; after checking the Jacobian relations, it is a $B$-module.
+
+\begin{proposition}[{\cite[Prop.~6.7(a),(d)]{BS22}}]
+$T(i)$ is a $B$-module.
+\end{proposition}
+\begin{proof}
+Modulo many details: let $(p,R)$ be an arrow of $Q$. By \cref{sec:potential}, we must check that the rest of the crossing cycle, $\omega_p'$, and the rest of the region cycle, $\omega_R'$, act by the same linear map on $T(i)$. Every map of $T(i)$ is an identity $I_d$, a nilpotent Jordan block $J_d$, or one of the maps
+    \[
+    H=[0 \; I_{d-1}]\colon \mathbb{k}^{d}\to\mathbb{k}^{d-1},\qquad V=\begin{bmatrix} I_{d-1}\\ 0 \end{bmatrix}\colon \mathbb{k}^{d-1}\to\mathbb{k}^{d}
+    \]
+    between adjacent layers, and these satisfy $HV=J_{d-1}$ and $VH=J_d$. Using these identities, one checks that the composition around every chordless cycle of $Q$, crossing or region, is a nilpotent Jordan block \cite[\S1.2]{BS24}, and a case-by-case check shows that $\omega_p'$ and $\omega_R'$ act by the same matrix \cite[Prop.~6.7(a)]{BS22}. Since every cycle acts nilpotently, sufficiently long paths act by zero, so $T(i)$ is a module over the completed algebra $B$.
+\end{proof}
+
+What's more,
+\begin{theorem}[{\cite[Prop.~6.10]{BS22}}]
+    $T(i)$ is an indecomposable $B$-module.
+\end{theorem}
+
+The proof is omitted here, but the idea is simple. First, the support of $T(i)$, which is $K_1\setminus K(0)$, spans a connected subquiver of $Q$: otherwise a closed curve separating two of its pieces would exhibit $K$ as a connected sum, contradicting primeness. Second, if $T(i)=M\oplus N$ with $M,N\neq0$, then, since the maps of $T(i)$ along the arrows of the support are nonzero with one harmless exception, $M$ and $N$ must both be nonzero at some vertex $j$. But a crossing cycle at $j$ acts on $T(i)_j$ by a single nilpotent Jordan block, and applying it repeatedly to a nonzero vector of $M_j$ and to one of $N_j$ lands on the same line, which would then lie in $M_j\cap N_j=0$, a contradiction \cite[Prop.~6.10]{BS22}.
+
+
+\subsection{Kauffman states are submodules}\label{sec:lattice}
+
+Recall from \cref{sec:kauffman} that the Kauffman states of $K$ relative to a
+segment $i$ form a distributive lattice, with a unique minimal and a unique
+maximal state, in which a counterclockwise transposition at a segment $j$ moves
+a state one step up \cite{Kau83}.
+
+Similarly, the submodules of $T(i)$ form a lattice ordered by inclusion, with minimal element the zero module and maximal element $T(i)$. Moving up the submodule lattice adds one composition factor at each step: if $L\subset L'\subseteq T(i)$ are submodules with nothing strictly between them, then $L'/L\cong S(j)$ is the simple module at some segment $j$.
+
+In \cite{BS22}, the authors show that these two lattices are isomorphic. Thus every Kauffman state $\kstate$ has an associated submodule, which we denote by $L_{\kstate}$. They construct these modules explicitly, a detail that I avoid here.
+
+For a Kauffman state $\kstate$ relative to $i$, let $\mathbf e(\kstate)\in\mathbb Z_{\ge 0}^{K_1}$
+record, for each segment $j$, the number of counterclockwise transpositions at $j$
+in any sequence of transpositions from the minimal state $\kstate_{\min}$ to $\kstate$. 
+
+One then constructs a submodule of $T(i)$ with dimension vector $\mathbf{e}(\kstate)$. Under the association between the Kauffman state lattice and the submodule lattice of $T(i)$, the minimal state maps to the zero submodule, the maximal state maps to $T(i)$, and a single transposition at $j$ becomes an inclusion $L_{\kstate}\subset L_{\kstate'}$ with $L_{\kstate'}/L_{\kstate}\cong S(j)$.
+
+More precisely, we have the following, presented with the proof omitted.
+
+\begin{theorem}[{\cite[Cor.~6.8(a) and Thm.~6.9]{BS22}}]\label{thm:lattice}
+Let $K$ be a curl-free diagram of a prime link and let $i$ be a segment of $K$.
+For every Kauffman state $\kstate$ relative to $i$ there is a unique submodule
+$L_{\kstate}\subseteq T(i)$ with $\underline{\dim}\,L_{\kstate}=\mathbf e(\kstate)$, and the map
+\[
+  \kstate\longmapsto L_{\kstate}
+\]
+is an isomorphism from the lattice of Kauffman states relative to $i$ onto the
+lattice of submodules of $T(i)$. In particular:
+\begin{enumerate}
+  \item $L_{\kstate_{\min}}=0$ and $L_{\kstate_{\max}}=T(i)$;
+  \item $\kstate\le \kstate'$ if and only if $L_{\kstate}\subseteq L_{\kstate'}$;
+  \item if $\kstate'$ is obtained from $\kstate$ by one counterclockwise transposition at $j$,
+        then $L_{\kstate}\subset L_{\kstate'}$ and $L_{\kstate'}/L_{\kstate}\cong S(j)$.
+\end{enumerate}
+\end{theorem}
+\begin{corollary}[{\cite[Cor.~6.8]{BS22}}]
+    \begin{enumerate}
+        \item For every dimension vector $\mathbf{e}$, the quiver Grassmannian $\Gr_{\mathbf{e}}(T(i))$ is either empty or a point; in particular,
+        \[
+        \chi(\Gr_{\mathbf{e}}(T(i)))= 0 \text{ or } 1.
+        \]
+        \item The $F$-polynomial of $T(i)$ is 
+        \[
+        F_{T(i)}=\sum_{L\subseteq T(i)}\mathbf y^{\underline{\dim}L}.
+        \]
+    \end{enumerate}
+\end{corollary}
+
+
+\subsection{The main theorem of \texorpdfstring{\cite{BS22}}{[BS22]}}\label{sec:mainthm}
+\begin{theorem}[{\cite[Thm.~7.1]{BS22}}]\label{thm:BS22main}
+The Alexander polynomial of $K$ is equal to a specialization of the $F$-polynomial of every indecomposable summand $T(i)$ of the link diagram module:
+\[
+\Delta\uptounit F_{T(i)}\big|_t,
+\]
+where the specialization $|_t$ is given in \cref{fig:specialization}.
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \kcfit{\figSpecialization}
+  \caption{For each $j\in K_1$, the specialization of $F_{T(i)}\in \mathbb{Z}[y_1,y_2,\dots,y_{2n}]$ replaces $y_j$ according to the rule in the diagram.}
+  \label{fig:specialization}
+\end{figure}
+
+The proof is short once the lattice isomorphism is in place. Normalize Kauffman's state sum by the minimal state,
+\[
+  \Delta\uptounit\sum_{\kstate}\frac{\sigma(\kstate)\,w(\kstate)}{\sigma(\kstate_{\min})\,w(\kstate_{\min})}.
+\]
+If $\kstate$ is reached from $\kstate_{\min}$ by transpositions at $j_1,\dots,j_r$, then each step multiplies the weight by $w(j_k)$ and flips the sign, so the summand of $\kstate$ is $\prod_k\bigl(-w(j_k)\bigr)$. Comparing with Kauffman's table of weights, $-w(j)$ is exactly the specialization of $y_j$ in \cref{fig:specialization}, so the summand of $\kstate$ is $\y^{\mathbf e(\kstate)}\big|_t=\y^{\underline{\dim}\,L_{\kstate}}\big|_t$. Summing over all states and applying \cref{thm:lattice} gives $\Delta\uptounit\sum_{L\subseteq T(i)}\y^{\underline{\dim}\,L}\big|_t=F_{T(i)}\big|_t$ \cite[\S7]{BS22}. In particular, the specialization rule is not a choice: it is Kauffman's weight ratio $w(j)$, with a sign.
+
+
+\begin{example}[The figure-eight knot]\label{ex:fig8}
+
+Consider the figure-eight knot, with diagram reproduced in \cref{fig:K8}, showing the layer decomposition relative to segment $1$ with $K(1)$ in red. The knot quiver is shown in \cref{fig:fig8quiver}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.7]
+  \draw[knot,layer0] (0.000,2.200) .. controls (-1.627,3.037) and (-3.589,-0.447) .. (-2.156,-1.584);
+  \draw[knot,layer1] (2.156,-1.584) .. controls (0.062,-3.246) and (-0.062,-3.246) .. (-2.156,-1.584);
+  \draw[knot,layer0] (0.000,2.200) .. controls (1.627,3.037) and (3.589,-0.447) .. (2.156,-1.584);
+  \draw[knot,layer0] (0.000,2.200) .. controls (-1.189,1.589) and (-0.611,1.233) .. (0.000,0.044);
+  \draw[knot,layer1] (0.000,0.044) .. controls (0.519,-0.965) and (2.099,-0.451) .. (2.156,-1.584);
+  \draw[knot,layer0] (2.156,-1.584) .. controls (2.290,-4.254) and (-2.290,-4.254) .. (-2.156,-1.584);
+  \draw[knot,layer0] (0.000,0.044) .. controls (-0.519,-0.965) and (-2.099,-0.451) .. (-2.156,-1.584);
+  \draw[knot,layer1] (0.000,2.200) .. controls (1.189,1.589) and (0.611,1.233) .. (0.000,0.044);
+  \draw[gap] (0.000,2.200) .. controls (0.285,2.053) and (0.469,1.921) .. (0.575,1.789);
+  \draw[knot,layer1] (0.000,2.200) .. controls (0.285,2.053) and (0.469,1.921) .. (0.575,1.789);
+  \draw[gap] (0.000,2.200) .. controls (-0.390,2.401) and (-0.800,2.353) .. (-1.178,2.148);
+  \draw[knot,layer0] (0.000,2.200) .. controls (-0.390,2.401) and (-0.800,2.353) .. (-1.178,2.148);
+  \draw[gap] (-0.410,0.771) .. controls (-0.291,0.567) and (-0.147,0.329) .. (0.000,0.044);
+  \draw[knot,layer0] (-0.410,0.771) .. controls (-0.291,0.567) and (-0.147,0.329) .. (0.000,0.044);
+  \draw[gap] (0.000,0.044) .. controls (0.125,-0.198) and (0.310,-0.353) .. (0.521,-0.463);
+  \draw[knot,layer1] (0.000,0.044) .. controls (0.125,-0.198) and (0.310,-0.353) .. (0.521,-0.463);
+  \draw[gap] (2.653,-0.452) .. controls (2.648,-0.903) and (2.500,-1.311) .. (2.156,-1.584);
+  \draw[knot,layer0] (2.653,-0.452) .. controls (2.648,-0.903) and (2.500,-1.311) .. (2.156,-1.584);
+  \draw[gap] (2.156,-1.584) .. controls (1.653,-1.983) and (1.264,-2.286) .. (0.934,-2.493);
+  \draw[knot,layer1] (2.156,-1.584) .. controls (1.653,-1.983) and (1.264,-2.286) .. (0.934,-2.493);
+  \draw[gap] (-1.888,-1.009) .. controls (-2.041,-1.135) and (-2.142,-1.312) .. (-2.156,-1.584);
+  \draw[knot,layer0] (-1.888,-1.009) .. controls (-2.041,-1.135) and (-2.142,-1.312) .. (-2.156,-1.584);
+  \draw[gap] (-1.568,-3.045) .. controls (-1.949,-2.712) and (-2.188,-2.225) .. (-2.156,-1.584);
+  \draw[knot,layer0] (-1.568,-3.045) .. controls (-1.949,-2.712) and (-2.188,-2.225) .. (-2.156,-1.584);
+  \node[seglab] at (-2.532,1.222) {$1$};
+  \node[seglab] at (0.000,-2.479) {$2$};
+  \node[seglab] at (1.919,0.875) {$3$};
+  \node[seglab] at (-1.018,1.260) {$4$};
+  \node[seglab] at (1.352,-0.386) {$5$};
+  \node[seglab] at (0.000,-3.939) {$6$};
+  \node[seglab] at (-1.151,-1.061) {$7$};
+  \node[seglab] at (1.018,1.260) {$8$};
+\end{tikzpicture}\caption{The figure-eight knot with $K(1)$ relative to segment $1$ shown in red.} \label{fig:K8}
+\end{figure}
+
+The layer decomposition at $i=1$ has $K(0)=\{1,3,4,6,7\}$ and $K(1)=\{2,5,8\}$. Therefore $T(1)$ has $\mathbb{k}$ at the vertices $2,5,8$ and arrows $2\rightarrow 5 \leftarrow 8$, producing the submodule lattice shown in \cref{fig:sublattice}.
+
+Therefore the $F$-polynomial is
+\[
+F_{T(1)}=1+y_5+y_2y_5+y_5y_8+y_2y_5y_8
+\]
+
+\Cref{fig:statelattice} shows the corresponding Kauffman state lattice with segment $1$ highlighted in red; under each state is the corresponding dimension vector. Lastly, to compute the Alexander polynomial, observe that segments $2$ and $8$ run from an undercrossing to an overcrossing, and segment $5$ runs from an overcrossing to an undercrossing. Therefore the specialization of \cref{fig:specialization} gives the computation of the Alexander polynomial:
+\[
+F_{T(1)}=1+y_5+y_2y_5+y_5y_8+y_2y_5y_8\ \longmapsto\ 1-t^{-1}+1+1-t=3-t-t^{-1}.
+\]
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.58\linewidth}\centering
+    \kcfith{5.6cm}{\figStateLattice}
+    \caption{The Kauffman state lattice relative to segment $1$, with dimension vectors}\label{fig:statelattice}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.34\linewidth}\centering
+    \kcfith{3.4cm}{\figSubmoduleLattice}
+    \caption{The submodule lattice of $T(1)$}\label{fig:sublattice}
+  \end{subfigure}
+  \caption{The figure-eight knot: the Kauffman state lattice and the submodule lattice of $T(1)$, for $i=1$.}
+  \label{fig:latticeboth}
+\end{figure}
+
+As noted, the representation $T(i)$ depends on the segment chosen. For example, taking the figure-eight knot and computing at segment $i=2$, \cref{fig:T1latticeboth} shows the layer decomposition and the submodule lattice of $T(2)$. Computing the $F$-polynomial, we have
+  \[
+  F_{T(2)}=1 + y_{8} + y_{3}y_{8} + y_{1}y_{3}y_{8} + y_{1}y_{3}y_{4}y_{8}.
+  \]
+Thus, as expected, the $F$-polynomial is definitely not a knot invariant. However, the specialization is $y_1\mapsto -t^{-1}$, $y_3\mapsto -t^{-1}$, $y_4\mapsto-t$ and $y_8\mapsto-t$, which by \cref{thm:BS22main} computes
+\[
+F_{T(2)}\big|_t = -t^{-1} + 3 - t = \Delta,
+\]
+as expected again.
+  \begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.58\linewidth}\centering
+    \kcfith{4.4cm}{
+    \begin{tikzpicture}
+  \draw[knot,layer1] (0.000,2.200) .. controls (-1.627,3.037) and (-3.589,-0.447) .. (-2.156,-1.584);
+  \draw[knot,layer0] (2.156,-1.584) .. controls (0.062,-3.246) and (-0.062,-3.246) .. (-2.156,-1.584);
+  \draw[knot,layer1] (0.000,2.200) .. controls (1.627,3.037) and (3.589,-0.447) .. (2.156,-1.584);
+  \draw[knot,layer1] (0.000,2.200) .. controls (-1.189,1.589) and (-0.611,1.233) .. (0.000,0.044);
+  \draw[knot,layer0] (0.000,0.044) .. controls (0.519,-0.965) and (2.099,-0.451) .. (2.156,-1.584);
+  \draw[knot,layer0] (2.156,-1.584) .. controls (2.290,-4.254) and (-2.290,-4.254) .. (-2.156,-1.584);
+  \draw[knot,layer0] (0.000,0.044) .. controls (-0.519,-0.965) and (-2.099,-0.451) .. (-2.156,-1.584);
+  \draw[knot,layer1] (0.000,2.200) .. controls (1.189,1.589) and (0.611,1.233) .. (0.000,0.044);
+  \draw[gap] (0.000,2.200) .. controls (0.285,2.053) and (0.469,1.921) .. (0.575,1.789);
+  \draw[knot,layer1] (0.000,2.200) .. controls (0.285,2.053) and (0.469,1.921) .. (0.575,1.789);
+  \draw[gap] (0.000,2.200) .. controls (-0.390,2.401) and (-0.800,2.353) .. (-1.178,2.148);
+  \draw[knot,layer1] (0.000,2.200) .. controls (-0.390,2.401) and (-0.800,2.353) .. (-1.178,2.148);
+  \draw[gap] (-0.410,0.771) .. controls (-0.291,0.567) and (-0.147,0.329) .. (0.000,0.044);
+  \draw[knot,layer1] (-0.410,0.771) .. controls (-0.291,0.567) and (-0.147,0.329) .. (0.000,0.044);
+  \draw[gap] (0.000,0.044) .. controls (0.125,-0.198) and (0.310,-0.353) .. (0.521,-0.463);
+  \draw[knot,layer0] (0.000,0.044) .. controls (0.125,-0.198) and (0.310,-0.353) .. (0.521,-0.463);
+  \draw[gap] (2.653,-0.452) .. controls (2.648,-0.903) and (2.500,-1.311) .. (2.156,-1.584);
+  \draw[knot,layer1] (2.653,-0.452) .. controls (2.648,-0.903) and (2.500,-1.311) .. (2.156,-1.584);
+  \draw[gap] (2.156,-1.584) .. controls (1.653,-1.983) and (1.264,-2.286) .. (0.934,-2.493);
+  \draw[knot,layer0] (2.156,-1.584) .. controls (1.653,-1.983) and (1.264,-2.286) .. (0.934,-2.493);
+  \draw[gap] (-1.888,-1.009) .. controls (-2.041,-1.135) and (-2.142,-1.312) .. (-2.156,-1.584);
+  \draw[knot,layer0] (-1.888,-1.009) .. controls (-2.041,-1.135) and (-2.142,-1.312) .. (-2.156,-1.584);
+  \draw[gap] (-1.568,-3.045) .. controls (-1.949,-2.712) and (-2.188,-2.225) .. (-2.156,-1.584);
+  \draw[knot,layer0] (-1.568,-3.045) .. controls (-1.949,-2.712) and (-2.188,-2.225) .. (-2.156,-1.584);
+  \node[seglab] at (-2.532,1.222) {$1$};
+  \node[seglab] at (0.000,-2.479) {$2$};
+  \node[seglab] at (1.919,0.875) {$3$};
+  \node[seglab] at (-1.018,1.260) {$4$};
+  \node[seglab] at (1.352,-0.386) {$5$};
+  \node[seglab] at (0.000,-3.939) {$6$};
+  \node[seglab] at (-1.151,-1.061) {$7$};
+  \node[seglab] at (1.018,1.260) {$8$};
+\end{tikzpicture}
+    }
+    \caption{The layer decomposition of the figure-eight knot at $i=2$, with $K(1)$ in red}\label{fig:T2statelattice}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.34\linewidth}\centering
+    \kcfith{4.0cm}{\begin{tikzpicture}
+  \node[subm] (s2) at (0.000,0.000) {$0$};
+  \node[subm] (s0) at (0.000,1.150) {$8$};
+  \node[subm] (s4) at (0.000,2.300) {$3,8$};
+  \node[subm] (s3) at (0.000,3.450) {$1,3,8$};
+  \node[subm] (s1) at (0.000,4.600) {$1,3,4,8$};
+  \draw[hasse] (s0) -- node[edgelab] {$3$} (s4);
+  \draw[hasse] (s2) -- node[edgelab] {$8$} (s0);
+  \draw[hasse] (s3) -- node[edgelab] {$4$} (s1);
+  \draw[hasse] (s4) -- node[edgelab] {$1$} (s3);
+\end{tikzpicture}}
+    \caption{The submodule lattice of $T(2)$}\label{fig:T2sublattice}
+  \end{subfigure}
+  \caption{The figure-eight knot at $i=2$: the layer decomposition and the submodule lattice of $T(2)$.}
+  \label{fig:T1latticeboth}
+\end{figure}
+
+
+
+
+\end{example}
+
+\begin{example}[Switching one crossing]\label{ex:switch}
+The quiver $Q$, the Jacobian algebra $B$ and the diagram modules $T(i)$ are all crossing-agnostic; it is only through the specialization that \cref{thm:BS22main} witnesses the crossings of $K$. To see this, orient the figure-eight diagram of \cref{ex:fig8}
+following the order of the labels, $1\to2\to\cdots\to8$. Then switching the top crossing, shown circled in \cref{fig:switch}, gives a diagram of the unknot. However, its quiver,
+its Jacobian algebra and the module $T(1)$ are unchanged, so
+$F_{T(1)}=1+y_5+y_2y_5+y_5y_8+y_2y_5y_8$ as before.
+
+However, the specialization differs: now $y_8\mapsto -1$, while $y_2\mapsto -t$
+and $y_5\mapsto -t^{-1}$ are unchanged. Therefore
+\[
+  F_{T(1)}\big|_{\,y_2=-t,\;y_5=-t^{-1},\;y_8=-1}
+  \;=\;1-t^{-1}+1+t^{-1}-1\;=\;1 .
+\]
+Similar calculations at other segments agree.
+
+We can also switch the middle crossing in the diagram; this results in a diagram of the trefoil. Once again the $F$-polynomial does not change before specialization, but now two of its variables change. The segment $5$ now joins two undercrossings, so $y_5\mapsto -1$, while the segment $8$, both of whose ends have now been switched, runs from an overcrossing to an undercrossing, so $y_8\mapsto -t^{-1}$. Thus computing the specialization gives
+\[
+  F_{T(1)}\big|_{\,y_2=-t,\;y_5=-1,\;y_8=-t^{-1}}
+  \;=\;1-1+t+t^{-1}-1\;=\;t-1+t^{-1},
+\]
+which is the Alexander polynomial of the trefoil. In general, this works because a single $F$-polynomial computes the Alexander polynomial of every diagram with the same shadow. Of the $2^4=16$ choices of crossings on this shadow, two give the figure-eight knot, two give a trefoil (switching both crossings of the bigon $\{4,8\}$ or of the bigon $\{2,6\}$), and the remaining twelve give $\Delta=1$; since a diagram with four crossings represents a knot of crossing number at most four, these twelve are all unknots.
+\end{example}
+
+\begin{figure}[htbp]
+  \centering
+  \kcfit{\figOneShadowThreeKnots}
+  \caption{One shadow, three knots: the figure-eight diagram (left), the unknot
+  obtained by switching the top crossing (middle), and the trefoil obtained by also
+  switching the middle crossing (right). All three share the quiver, the module
+  $T(1)$ and $F_{T(1)}$. Segments are colored by their
+  specialization: $y_j\mapsto -t$ (blue), $-t^{-1}$ (red), $-1$ (grey).}
+  \label{fig:switch}
+\end{figure}
+
+%% ===================================================================
+\section{The knot cluster}\label{sec:knotcluster}
+%% ===================================================================
+
+In this section we construct the knot cluster. In essence, it captures the phenomenon witnessed in \cref{ex:fig8,ex:switch}. In \cref{ex:fig8} we saw that the $F$-polynomials at different segments differed, yet after specialization they recovered the same polynomial. Similarly, in \cref{ex:switch} we saw that the $F$-polynomials were in some sense calculating all possible invariants for knots with the same shadow. This is made clear via the knot cluster. As before, fix a diagram $K$ of a prime link with no curls and $n$ crossings, and let $Q$ be the associated knot quiver. Lastly, fix an orientation on $K$.
+
+\begin{definition}\label{def:alexspec}
+ Let $\x=(x_1,\dots,x_{2n})$ and $\y=(y_1,\dots,y_{2n})$ be the initial cluster and coefficients of the cluster algebra $\AK=\A(\x,\y,Q)$ with initial quiver $Q$ and principal coefficients. Using the orientation of $K$, define the \textit{Alexander specialization} to be the substitution $x_j=1$ and $y_j\mapsto -t$, $-t^{-1}$ or $-1$ according to the rule in \cref{fig:specialization}.
+\end{definition}
+
+
+\subsection{Statement}\label{sec:kc-statement}
+\begin{theorem}[{\cite[Thms.~1.3 and 1.5]{BS24}}]\label{thm:knotcluster}
+The cluster algebra $\AK$ contains a seed $\Sigma_t=(\x_t, \y_t, Q_t)$ that satisfies the following:
+\begin{enumerate}
+    \item every cluster variable $x_{i;t}$ in this seed specializes to the Alexander polynomial of $K$ under the Alexander specialization;
+    \item there is a permutation $\sigma\in S_{2n}$ that induces an isomorphism of quivers $\sigma\colon Q \to Q^{\op}_t$;
+    \item the permutation $\sigma$ induces a cluster automorphism $\phi_\sigma$ of the cluster algebra with trivial coefficients, defined on the initial cluster variables by $\phi_\sigma(x_{i;0})=x_{\sigma(i);t}$. Moreover, $\sigma^2=1$ and $\phi_{\sigma}^{2}=1$.
+\end{enumerate}
+
+Finally, for all $i=1,\dots,2n$, the cluster variable $x_{i;t}$ has the same $F$-polynomial as the representation $T(\sigma(i))$.
+\end{theorem}
+
+This settles parts (c) and (d) of \cite[Conj.~1.3]{BS22}. Parts (a) and (b), that $T=\bigoplus_i T(i)$ is a tilting module whose endomorphism algebra has Gabriel quiver $Q^{\op}$, remain open (\cref{sec:open}).
+
+In practice, one computes the knot cluster by a series of topological operations on the knot diagram that correspond to mutations of the quiver $Q$. The process has three steps and produces a mutation sequence of the form
+\[
+\mu=\mu_{\mathrm{red}}\;\mu_{\mathrm{Hopf}}\;\overleftarrow{\mu_{\mathrm{red}}^{\sigma}}
+\]
+from the initial seed to the seed $\Sigma_t$. Essentially, this works by first removing bigons from $K$, each bigon removal corresponding to a pair of mutations; the whole sequence is denoted $\mu_{\mathrm{red}}$. Once the diagram has been reduced to a Hopf link, this produces another mutation sequence, $\mu_{\mathrm{Hopf}}$. Finally, we mutate by the reversed bigon removal sequence $\overleftarrow{\mu_{\mathrm{red}}^{\sigma}}$. Occasionally, however, a diagram has no bigons to remove; this introduces a Reidemeister~3 type move, denoted RD3, shown in \cref{fig:rd3}, with the corresponding mutations in the $\mu_{\mathrm{red}}$ factor.
+
+The following theorem establishes that these two moves suffice to reduce the diagram completely to a Hopf link.
+
+\begin{theorem}[{\cite[Thm.~1.6]{BS24}}]\label{thm:diagred}
+    Every link diagram contains a bigon or admits a sequence of RD3 moves creating a bigon.
+\end{theorem}
+
+This theorem and \cref{thm:knotcluster} are not proved here. The proof of the latter is a long and delicate induction along the length of $\mu$; it is not reproduced in detail here, but the shape of the argument is sketched in \cref{sec:kc-proof}, following a detailed example.
+
+\begin{definition}
+    The cluster $\x_t$ is called the \textit{knot cluster} of $\AK$.
+\end{definition}
+
+\subsection{The mutation sequence}\label{sec:kc-sequence}
+
+The mutation sequence is built one stage at a time. To start, fix the diagram and labeling of a link $K$. A bigon is then a pair of segments $i_1,j_1$ of the diagram, which correspond to a pair of vertices of $Q$. Collapsing the bigon in the diagram $K$ corresponds to performing the mutations $\mu_{i_1}\mu_{j_1}$ in the quiver. The sequence of bigon reduction moves is recorded by the list $\mu_{\mathrm{red}}$.
+
+\Cref{fig:reduction} shows two bigon reductions on the figure-eight knot.
+\begin{figure}[htbp]
+  \centering
+  \kcfith{3.2cm}{\figBigonReduction}
+  \caption{Two bigon reductions on the figure-eight knot, corresponding to the mutation pairs $\mu_4\mu_8$ and $\mu_2\mu_6$. The result is a Hopf link on the segments $1,5,3,7$.}
+  \label{fig:reduction}
+\end{figure}
+
+Continue adding bigon reductions until $K$ is a Hopf link, with $4$ segments $h_1,h_2,h_3,h_4$ and two crossings, labeled so that $h_1,h_2$ form one component and $h_3,h_4$ the other. Then $\mu_{\mathrm{Hopf}}=\mu_{h_1}\mu_{h_2}\mu_{h_3}\mu_{h_4}$. Each bigon reduction removes one crossing, so there are $n-2$ of them, and the completed sequence of reduction moves is called the reduction sequence $\mu_{\mathrm{red}}$. To construct the rebuilding sequence, first note that the pairs of bigon segments $(i_1,j_1),\dots,(i_{n-2},j_{n-2})$, together with the two components of the Hopf link, determine an element of $S_{2n}$ as a product of disjoint transpositions:
+\[
+\sigma=(i_1\,j_1)\cdots(i_{n-2}\,j_{n-2})\,(h_1\,h_2)\,(h_3\,h_4).
+\]
+Then $\overleftarrow{\mu_{\mathrm{red}}^{\sigma}}$ is given by reversing the reduction sequence and replacing each mutation $\mu_k$ by $\mu_{\sigma(k)}$. If, however, the diagram does not contain any bigons and is not a Hopf link, apply \cref{thm:diagred} to create one by RD3 moves. An RD3 move pushes a segment $a$ across the crossing of two segments $b$ and $c$, with $b$ clockwise from $c$ at that crossing, ignoring which strand lies on top; it corresponds to the nine mutations at $a,b,c,a,b,c,b,c,b$, in that order \cite[\S5.1]{BS24}. These blocks are recorded in $\mu_{\mathrm{red}}$ along with the bigon reductions, and \cref{fig:rd3} shows the effect of one RD3 move on the quiver.
+
+\begin{figure}[htbp]
+  \centering
+  \kcfith{5.6cm}{\figRthree}
+  \caption{The RD3 move locally in the link diagram (above) and on the quiver $Q$ (below); cf.\ \cite[Fig.~7]{BS24}.
+  }
+  \label{fig:rd3}
+\end{figure}
+
+\begin{example}[The figure-eight]\label{ex:fig8cluster}
+For the figure-eight knot, the reduction sequence removes two bigons, $(4,8)$ and $(2,6)$; after these are removed, the Hopf link on $1,5,3,7$ remains, whence the full mutation sequence is
+\[
+\mu=(4,8,2,6\mid 1,5,3,7\mid 2,6,4,8),\qquad \sigma=(4\,8)(2\,6)(1\,5)(3\,7).
+\]
+Here the three blocks are the reduction step, the Hopf step and the rebuilding step. All of this is visualized in \cref{fig:8mut}.
+
+\begin{figure}[htbp]
+  \centering
+  \kcfith{8.5cm}{\figKnotClusterMutation}
+  \caption{The figure-eight quiver along the knot-cluster sequence $\mu=(4,8,2,6\mid1,5,3,7\mid2,6,4,8)$, with the vertices just mutated circled in red: (a) $Q$; (b), (c) the two bigon reductions; (d) the Hopf-link mutations, which reverse every arrow because the quiver in (c) is bipartite; (e), (f) the rebuilding steps, with labels permuted by $\sigma$. Panel (f) is the quiver $Q_t$ of the knot cluster, and $\sigma(Q)=Q_t^{\op}$; compare \cite[Fig.~4]{BS24}.}\label{fig:8mut}
+\end{figure}
+
+The $F$-polynomials of the resulting cluster variables, together with the corresponding modules $T(\sigma(i))$, are recorded in \cref{tab:fig8cluster}; each row specializes to the Alexander polynomial of the figure-eight knot.
+\begin{table}[htbp]
+  \centering
+  \small
+  \tabFigEightKnotCluster
+  \caption{The knot cluster of the figure-eight knot \cite[\S4.1]{BS24}. For each $i$, the cluster variable $x_{i;t}$ reached by $\mu=(4,8,2,6\mid1,5,3,7\mid2,6,4,8)$, the module $T(\sigma(i))$, and their common $F$-polynomial. Every row specializes to the Alexander polynomial $3-t-t^{-1}$, up to a unit. This uses \cref{conv:sign}; with the placement of $y_k$ printed in \cite{BS24} one obtains the dual polynomials instead.}
+  \label{tab:fig8cluster}
+\end{table}
+\end{example}
+
+
+\subsection{Idea of the proof}\label{sec:kc-proof}
+The proof in \cite[\S5]{BS24} is an induction on the length of $\mu$; we only describe its shape. In the base case, the Hopf link, the quiver has four vertices and no arrows, every $F$-polynomial along $\mu=\mu_{\mathrm{Hopf}}$ is $1+y_i$, and $T(\sigma(i))$ is the simple module $S(i)$. In general, $\mu$ begins with a bigon pair or an RD3 block and ends with the same block relabeled by $\sigma$, and what remains in the middle is the sequence for the smaller diagram $\overline K$ obtained by reducing the bigon or performing the RD3 move. The quiver isomorphism $\sigma\colon Q\to Q_t^{\op}$ follows from the one for $\overline K$.
+
+The work is in transporting the $F$-polynomials from the initial seed of $\overline K$ back to that of $K$ using the separation formula \cite{FZ07}, which turns the claim into identities between generating functions of Kauffman states. For an RD3 move these follow from an analysis of the lattice of states near the moved segment, which has a staircase structure \cite[\S5.2]{BS24}. For a bigon one needs one coefficient exactly: tropical duality \cite{NZ12} turns its exponent into a row of a $G$-matrix, whose negative entries record socles of the modules $T(j)$, and sign-coherence \cite{DWZ10,GHKK18} forces every entry to be $0$ or $1$ \cite[Lemmas~5.17 and~5.19]{BS24}. This step needs a new property of the modules $T(i)$.
+
+\begin{theorem}[{\cite[Thm.~1.7]{BS24}}]\label{thm:symmetry}
+For all segments $i,j$ of $K$, we have $\dim T(i)_j=\dim T(j)_i$.
+\end{theorem}
+
+Topologically, $j$ is in the $d$th layer peeled from $i$ exactly when $i$ is in the $d$th layer peeled from $j$; in representation theory this is unusual, the closest analogue being $\dim P(i)_j=\dim I(j)_i$, which involves two families of modules. Finally, part (a) of \cref{thm:knotcluster} follows from \cref{thm:BS22main}, and $\phi_\sigma$ is a cluster automorphism by \cite[Lemma~2.3]{ASS12}, of order two because the Hopf block is its own inverse.
+
+%% ===================================================================
+\section{Consequences and related work}\label{sec:consequences}
+%% ===================================================================
+
+\subsection{Murasugi's theorem and evaluation at \texorpdfstring{$-1$}{-1}}\label{sec:murasugi}
+The lattice structure also reproves a classical theorem.
+
+\begin{theorem}[{\cite{Mur58}, \cite[Thm.~1.12]{BS24}}]\label{thm:murasugi}
+The Alexander polynomial of an alternating knot is an alternating sum $\sum_{j=m}^{M}a_jt^j$ with $a_j\neq0$ for all $m\leq j\leq M$.
+\end{theorem}
+
+In an alternating diagram every $y_j$ specializes to $-t$ or $-t^{-1}$, and each step up the submodule lattice of $T(i)$ multiplies $\y^{\underline{\dim}\,L}$ by one $y_j$. So the contribution of $L$ is $(-1)^{\dim L}t^{\alpha(L)}$ with $\alpha(L)\equiv\dim L \pmod 2$: contributions of equal degree have equal sign, and since the Hasse diagram is connected, every degree between the extremes occurs \cite[\S8.3]{BS24}. For the figure-eight knot, the submodules of $T(1)$ contribute $1,-t^{-1},1,1,-t$.
+
+Setting $t=1$ sends every $y_j$ to $-1$. Since $\Delta_K(1)=\pm1$ for a knot and $0$ for a link, every variable $u$ of the knot cluster has $u|_{x_j=1,\,y_j=-1}=\pm1$ for a knot and $0$ for a link with at least two components \cite[Cor.~1.14]{BS24}.\footnote{The proof in \cite{BS24} says $t=-1$; the evaluation sending every $y_j$ to $-1$ is $t=1$.}
+
+\subsection{Related work}\label{sec:related}
+For $2$-bridge links, one variable of the knot cluster is the type $A$ cluster variable of Lee and Schiffler, so it specializes both to the Alexander and to the Jones polynomial \cite{LS19}, \cite[\S1.6.1]{BS24}; see also \cite{MGO20}, and \cite{NT20}, whose specialization is a special case of the one here. Cohen, Dasbach and Russell write the Alexander polynomial of any knot as a sum over perfect matchings \cite{CDR14}; Mészáros, Musiker, Sherman-Bennett and Vidinas recover \cite{BS22} from this dimer model and show independently that the resulting polynomials are the $F$-polynomials of a single seed \cite{MMSV24}. Schiffler and Whiting showed that $\bigoplus_iT(i)$ is tilting for a special family of $2$-bridge links \cite{SW22}; in a third paper, Bazier-Matte and Schiffler identify the join-irreducible Kauffman states with the poset of the coefficient quiver of $T(i)$ \cite{BS-III}; and Tian realizes Kauffman bracket polynomials of a class of links as specializations of $F$-polynomials \cite{Tian25}. Kauffman states also index the generators of the knot Floer complex of a diagram \cite{OS03}.
+
+\subsection{Open questions}\label{sec:open}
+We end with three questions raised in the papers. First, is $T=\bigoplus_i T(i)$ a tilting $B$-module whose endomorphism algebra has Gabriel quiver $Q^{\op}$ \cite[Conj.~1.3(a),(b)]{BS22}? This is known for a special family of $2$-bridge links \cite{SW22}, and \cref{thm:symmetry} gives the dimension count $\dim T_j=\dim T(j)$ \cite[Cor.~1.8]{BS24}. Second, for $2$-bridge links one knot-cluster variable also specializes to the Jones polynomial; is there a Jones specialization for other variables or other links \cite[Rem.~8.1]{BS22}? Third, how is $\AK$ related to the cluster algebras of Legendrian links and braid varieties \cite[\S1.6.2]{BS24}?
+
+%% ------------------------------------------------------------------ bibliography
+\bibliographystyle{amsplain}
+\bibliography{knotcluster}
+
+\end{document}

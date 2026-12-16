@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knot quivers and the knot cluster</title>
+<style>
+:root {
+  --bg: #ffffff; --fg: #1c2128; --muted: #6a7381; --panel: #f5f6f8; --line: #d8dce2; --accent: #2456c4;
+  --ok: #1e7f45; --bad: #b3261e; --l0: #b6bcc5; --l1: #c0392b; --l2: #2456c4; --l3: #1e8449;
+  --ut: #2456c4; --tu: #c25400; --oo: #7b8794; --qv: #2456c4; --halo: #ffffff; --sel: #f2b705;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121519; --fg: #e6e8eb; --muted: #9aa3ae; --panel: #1b1f25; --line: #2e343c; --accent: #7aa2ff;
+    --ok: #59c887; --bad: #ff7a70; --l0: #59616b; --l1: #ff7a6b; --l2: #7aa2ff; --l3: #59c887;
+    --ut: #7aa2ff; --tu: #ffa45c; --oo: #9aa3ae; --qv: #7aa2ff; --halo: #121519; --sel: #f2c94c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121519; --fg: #e6e8eb; --muted: #9aa3ae; --panel: #1b1f25; --line: #2e343c; --accent: #7aa2ff;
+  --ok: #59c887; --bad: #ff7a70; --l0: #59616b; --l1: #ff7a6b; --l2: #7aa2ff; --l3: #59c887;
+  --ut: #7aa2ff; --tu: #ffa45c; --oo: #9aa3ae; --qv: #7aa2ff; --halo: #121519; --sel: #f2c94c;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 18px 20px 6px; max-width: 1280px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 4px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--muted); max-width: 70ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 20px; max-width: 1280px; margin: 0 auto; }
+select, button, textarea, input { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; }
+select { padding: 6px 8px; max-width: 100%; }
+button { padding: 6px 11px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button[aria-pressed="true"], button.on { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+label.t { display: inline-flex; gap: 6px; align-items: center; color: var(--fg); }
+.seg2 { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg2 button { border: 0; border-radius: 0; }
+details.pd { width: 100%; }
+details.pd summary { cursor: pointer; color: var(--muted); }
+.pdrow { display: grid; gap: 8px; grid-template-columns: 1fr; margin-top: 8px; }
+.pdrow textarea { width: 100%; min-height: 64px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.pdrow input { padding: 6px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.msg { min-height: 1.2em; padding: 0 20px; max-width: 1280px; margin: 0 auto; color: var(--muted); }
+.msg.bad, .bad { color: var(--bad); }
+.ok { color: var(--ok); }
+main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; padding: 8px 20px 28px; max-width: 1280px; margin: 0 auto; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+.diag { position: sticky; top: calc(10px + env(safe-area-inset-top, 0px)); align-self: start; }
+@media (max-width: 900px) { .diag { position: static; } }
+#dg { width: 100%; height: auto; max-height: 72vh; display: block; touch-action: manipulation; }
+#legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-top: 8px; align-items: center; }
+#legend .lab { font-weight: 600; font-family: "STIX Two Math", "Cambria Math", serif; }
+.sw { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+.sw.l0 { background: var(--l0); } .sw.l1 { background: var(--l1); } .sw.l2 { background: var(--l2); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 5px; }
+.dot.pos { background: var(--ok); } .dot.neg { background: var(--bad); } .dot.mk { background: var(--fg); }
+/* svg */
+.seg { fill: none; stroke: var(--fg); stroke-width: 2.6px; stroke-linecap: round; }
+.seg.l0 { stroke: var(--l0); } .seg.l1 { stroke: var(--l1); } .seg.l2 { stroke: var(--l2); stroke-width: 3.6px; } .seg.l3 { stroke: var(--l3); stroke-width: 4.2px; }
+.seg.sel { stroke-dasharray: 7 4; }
+.seg.faint { stroke: var(--l0); stroke-width: 2px; opacity: 0.55; }
+.halo { fill: none; stroke: var(--panel); stroke-width: 9px; }
+.hit { fill: none; stroke: transparent; stroke-width: 14px; cursor: pointer; }
+.hit:hover { stroke: color-mix(in srgb, var(--sel) 35%, transparent); }
+.xhit { fill: transparent; cursor: pointer; }
+.xhit:hover { fill: color-mix(in srgb, var(--sel) 45%, transparent); }
+text.lab { font: 600 12.5px "STIX Two Math", "Cambria Math", Georgia, serif; text-anchor: middle; pointer-events: none; }
+text.lab.ut, .lab.ut { fill: var(--ut); color: var(--ut); } text.lab.tu, .lab.tu { fill: var(--tu); color: var(--tu); } text.lab.oo, .lab.oo { fill: var(--oo); color: var(--oo); }
+.marker { fill: var(--fg); pointer-events: none; }
+.qa { stroke: var(--qv); stroke-width: 1.5px; fill: none; }
+.qa.dashed { stroke-dasharray: 4 3; opacity: 0.8; }
+#ah path { fill: var(--qv); }
+.qv circle { fill: var(--bg); stroke: var(--qv); stroke-width: 1.5px; }
+.qv text { font: 600 10.5px system-ui, sans-serif; fill: var(--fg); text-anchor: middle; pointer-events: none; }
+.qv { cursor: pointer; }
+.qv.pos circle { stroke: var(--ok); stroke-width: 2.4px; } .qv.neg circle { stroke: var(--bad); stroke-width: 2.4px; }
+.qv.selq circle { stroke: var(--sel); stroke-width: 3px; }
+.mult { font: 600 9px system-ui, sans-serif; fill: var(--qv); text-anchor: middle; }
+/* panel */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.lead { margin: 0 0 8px; color: var(--muted); }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 10px; }
+.facts dt { color: var(--muted); } .facts dd { margin: 0; }
+.formula { font-family: "STIX Two Math", "Cambria Math", Georgia, serif; font-size: 16px; margin: 8px 0; overflow-wrap: anywhere; }
+.formula.big { font-size: 19px; }
+.muted { color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.poly { font-family: "STIX Two Math", "Cambria Math", Georgia, serif; overflow-wrap: anywhere; }
+.tablewrap { overflow-x: auto; }
+.steps { font-size: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+#hs { width: 100%; height: auto; max-height: 70vh; display: block; }
+.he { stroke: var(--muted); stroke-width: 1.2px; }
+.hl { font: 600 10px system-ui, sans-serif; fill: var(--bad); text-anchor: middle; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+.hn rect { fill: var(--bg); stroke: var(--line); stroke-width: 1.2px; }
+.hn text { font: 12px "STIX Two Math", "Cambria Math", Georgia, serif; fill: var(--fg); text-anchor: middle; }
+.hn { cursor: pointer; }
+.hn.on rect { stroke: var(--sel); stroke-width: 2.6px; }
+textarea#tikz { width: 100%; min-height: 260px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; white-space: pre; overflow: auto; }
+pre#tikzpre { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; }
+footer { max-width: 1280px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Knot quivers and the knot cluster</h1>
+  <p>A companion to Bazier-Matte–Schiffler, <i>Knot theory and cluster algebras</i> I &amp; II. Pick a diagram, then click a segment to build the module T(i), its Kauffman-state lattice, F<sub>T(i)</sub> and the Alexander polynomial. Click a crossing to switch it. Compute the knot cluster, or mutate by hand.</p>
+</header>
+<section class="controls">
+  <select id="knot" aria-label="Choose a knot or link diagram"></select>
+  <div class="seg2" role="group" aria-label="Mode"><button id="mInspect" aria-pressed="true">Inspect</button><button id="mMutate" aria-pressed="false">Mutate</button></div>
+  <label class="t"><input type="checkbox" id="tQuiver"> quiver</label>
+  <label class="t"><input type="checkbox" id="tLayers" checked> layers of T(i)</label>
+  <label class="t"><input type="checkbox" id="tStates" checked> state markers</label>
+  <details class="pd">
+    <summary>Load your own diagram (PD code)</summary>
+    <div class="pdrow">
+      <textarea id="pdtext" spellcheck="false">X[1,4,2,5], X[3,6,4,1], X[5,2,6,3]</textarea>
+      <input id="pdcomps" placeholder="optional components, e.g. [[1,2,3,4],[5,6,7,8]] (default: one component 1..2n)">
+      <div><button id="pdload">Load PD code</button> <span class="muted">Knot Atlas convention: X[i,j,k,l] lists the four edges counterclockwise from the incoming under-edge i.</span></div>
+    </div>
+  </details>
+</section>
+<div id="msg" class="msg"></div>
+<main>
+  <div class="card diag">
+    <svg id="dg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Knot diagram">
+    </svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs></svg>
+    <div id="legend"></div>
+  </div>
+  <div class="card">
+    <nav class="tabs" role="tablist">
+      <button data-tab="module" role="tab">Module &amp; Δ</button>
+      <button data-tab="lattice" role="tab">Lattice</button>
+      <button data-tab="cluster" role="tab">Knot cluster</button>
+      <button data-tab="mutate" role="tab">Mutate</button>
+      <button data-tab="tikz" role="tab">TikZ</button>
+    </nav>
+    <div id="tab-module" class="tabpanel"></div>
+    <div id="tab-lattice" class="tabpanel" hidden></div>
+    <div id="tab-cluster" class="tabpanel" hidden>
+      <p class="lead">Builds paper II’s mutation sequence μ = μ<sub>red</sub> μ<sub>Hopf</sub> (μ<sub>red</sub><sup>σ</sup> reversed), applies it to the initial seed with principal coefficients, and compares every cluster variable with the module T(σ(i)).</p>
+      <p><button id="kcrun">Compute the knot cluster</button></p>
+      <div id="kcout"></div>
+    </div>
+    <div id="tab-mutate" class="tabpanel" hidden></div>
+    <div id="tab-tikz" class="tabpanel" hidden>
+      <p class="lead">TikZ code for the current view: paste it into a document that loads <code>tikz</code> and the styles below.</p>
+      <p><button data-tikz="diagram">Diagram</button> <button data-tikz="quiver">Diagram + quiver</button> <button data-tikz="lattice">Lattice</button> <button id="copy">Copy</button> <span id="copied" class="muted"></span></p>
+      <textarea id="tikz" readonly spellcheck="false"></textarea>
+      <p class="muted">Styles (once, in the preamble):</p>
+      <pre id="tikzpre"></pre>
+    </div>
+  </div>
+</main>
+<footer>Conventions: the quiver has a clockwise 4-cycle at each crossing (papers I–II). Mutations use the Derksen–Weyman–Zelevinsky exchange-matrix convention, under which F(x<sub>i;t</sub>) = F<sub>T(σ(i))</sub> holds verbatim. Diagrams are drawn by a planar (Tutte) embedding of the diagram’s combinatorics.</footer>
+<script>/* kccore.js — knot quivers, Kauffman lattices, F-polynomials, knot-cluster mutations, layout.
+   Conventions follow Bazier-Matte–Schiffler I/II: rotation system = 4 segments per crossing in
+   CLOCKWISE order; each crossing gives the clockwise 4-cycle s0->s1->s2->s3->s0.
+   Cluster side uses the Derksen–Weyman–Zelevinsky convention b_ij = #(j->i) - #(i->j), under which
+   F(x_{i;t}) = F_{T(sigma(i))} verbatim (paper II, Thm 1.5). */
+(function (root) {
+  'use strict';
+  const TAU = 2 * Math.PI;
+  const mod = (a, m) => ((a % m) + m) % m;
+
+  // ------------------------------------------------------------------ diagrams
+  class Diagram {
+    constructor(cw, opts = {}) {
+      this.cw = {};
+      for (const c in cw) this.cw[c] = cw[c].slice();
+      this.crossings = Object.keys(this.cw);
+      const S = new Set();
+      for (const c of this.crossings) for (const s of this.cw[c]) S.add(s);
+      this.segs = [...S].sort((a, b) => a - b);
+      this.sidx = {};
+      this.segs.forEach((s, a) => (this.sidx[s] = a));
+      this.over = opts.over || null; // crossing -> [p,q] cw positions of the over strand
+      this.spec = opts.spec || null; // segment -> 'ut' | 'tu' | 'oo'
+      this.name = opts.name || '';
+      this._ends = null; this._faces = null; this._cf = null;
+    }
+    static fromPD(pd, comps, name) {
+      const nE = 2 * pd.length;
+      comps = comps || [Array.from({ length: nE }, (_, i) => i + 1)];
+      const nxt = {};
+      for (const comp of comps) comp.forEach((e, a) => (nxt[e] = comp[(a + 1) % comp.length]));
+      const cw = {}, over = {}, start = {}, end = {}, sign = {};
+      pd.forEach(([i, j, k, l], c) => {
+        if (nxt[i] !== k) throw new Error(`PD: under strand ${i}->${k} inconsistent with orientation`);
+        cw[c] = [i, l, k, j];
+        over[c] = [1, 3];
+        end[i] = 'u'; start[k] = 'u';
+        if (nxt[j] === l) { end[j] = 'o'; start[l] = 'o'; sign[c] = -1; }
+        else if (nxt[l] === j) { end[l] = 'o'; start[j] = 'o'; sign[c] = 1; }
+        else throw new Error(`PD: over strand ${j},${l} not consecutive`);
+      });
+      const spec = {};
+      for (const s in nxt) {
+        const a = start[s], b = end[s];
+        spec[s] = a === 'u' && b === 'o' ? 'ut' : a === 'o' && b === 'u' ? 'tu' : 'oo';
+      }
+      const D = new Diagram(cw, { over, spec, name });
+      D.pd = pd; D.comps = comps; D.sign = sign;
+      return D;
+    }
+    ends() {
+      if (this._ends) return this._ends;
+      const E = {};
+      for (const c of this.crossings) this.cw[c].forEach((s, m) => (E[s] = E[s] || []).push([c, m]));
+      return (this._ends = E);
+    }
+    otherEnd(c, m) {
+      const e = this.ends()[this.cw[c][m]];
+      return e[0][0] == c && e[0][1] == m ? e[1] : e[0];
+    }
+    faces() {
+      if (this._faces) return this._faces;
+      const seen = new Set(), F = [];
+      for (const c of this.crossings) for (let k = 0; k < 4; k++) {
+        if (seen.has(c + '|' + k)) continue;
+        const orbit = [];
+        let cur = [c, k];
+        while (!seen.has(cur[0] + '|' + cur[1])) {
+          seen.add(cur[0] + '|' + cur[1]); orbit.push(cur);
+          cur = this.otherEnd(cur[0], (cur[1] + 1) % 4);
+        }
+        F.push(orbit);
+      }
+      return (this._faces = F);
+    }
+    cornerFace() {
+      if (this._cf) return this._cf;
+      const cf = {};
+      this.faces().forEach((face, f) => face.forEach(([c, k]) => (cf[c + '|' + k] = f)));
+      return (this._cf = cf);
+    }
+    faceSegments(f) {
+      const S = new Set();
+      for (const [c, k] of this.faces()[f]) { S.add(this.cw[c][k]); S.add(this.cw[c][(k + 1) % 4]); }
+      return [...S].sort((a, b) => a - b);
+    }
+    arrowsWith2cycles() {
+      const A = [];
+      for (const c of this.crossings) for (let m = 0; m < 4; m++) A.push([this.cw[c][m], this.cw[c][(m + 1) % 4]]);
+      return A;
+    }
+    B() { // b_uv = #(u->v) - #(v->u)  (quiver convention)
+      const N = this.segs.length, M = Array.from({ length: N }, () => new Array(N).fill(0));
+      for (const [u, v] of this.arrowsWith2cycles()) { M[this.sidx[u]][this.sidx[v]]++; M[this.sidx[v]][this.sidx[u]]--; }
+      return M;
+    }
+    quiverArrows() {
+      const M = this.B(), out = [];
+      this.segs.forEach((u, a) => this.segs.forEach((v, b) => { if (M[a][b] > 0) out.push([u, v, M[a][b]]); }));
+      return out;
+    }
+    components() {
+      const E = this.ends(), seen = new Set(), comps = [];
+      for (const s0 of this.segs) {
+        if (seen.has(s0)) continue;
+        const comp = [];
+        let s = s0, [c, m] = E[s0][1];
+        for (let guard = 0; guard < 1000; guard++) {
+          comp.push(s); seen.add(s);
+          const nx = this.cw[c][(m + 2) % 4];
+          if (nx === s0) break;
+          const e = E[nx];
+          const far = e[0][0] == c && e[0][1] == (m + 2) % 4 ? e[1] : e[0];
+          s = nx; [c, m] = far;
+        }
+        comps.push(comp);
+      }
+      return comps;
+    }
+    // orient components along strand order and pick the alternating crossing data
+    setAlternating() {
+      const comps = this.components(), E = this.ends(), head = {}, tail = {};
+      for (const comp of comps) comp.forEach((s, a) => {
+        const nx = comp[(a + 1) % comp.length];
+        for (const [c, m] of E[s]) if (this.cw[c][(m + 2) % 4] === nx) { head[s] = [c, m]; tail[nx] = [c, (m + 2) % 4]; }
+      });
+      const cf = this.cornerFace(), nF = this.faces().length, adj = Array.from({ length: nF }, () => new Set());
+      for (const c of this.crossings) for (let k = 0; k < 4; k++) adj[cf[c + '|' + k]].add(cf[c + '|' + ((k + 1) % 4)]);
+      const col = { 0: 0 }, st = [0];
+      while (st.length) { const f = st.pop(); for (const g of adj[f]) if (!(g in col)) { col[g] = 1 - col[f]; st.push(g); } }
+      this.over = {};
+      for (const c of this.crossings) this.over[c] = col[cf[c + '|0']] === 0 ? [0, 2] : [1, 3];
+      this.spec = {};
+      for (const s of this.segs) {
+        const [c1, m1] = tail[s], [c2, m2] = head[s];
+        const st1 = this.over[c1].includes(m1) ? 'o' : 'u', en = this.over[c2].includes(m2) ? 'o' : 'u';
+        this.spec[s] = st1 === 'u' && en === 'o' ? 'ut' : st1 === 'o' && en === 'u' ? 'tu' : 'oo';
+      }
+      this.comps = comps;
+      return this;
+    }
+    // switch the crossing at c and recompute the specialization from the orientation
+    flipCrossing(c) {
+      if (!this.over) return;
+      this.over[c] = this.over[c][0] === 0 ? [1, 3] : [0, 2];
+      this.recomputeSpec();
+    }
+    recomputeSpec() {
+      const comps = this.comps || this.components(), E = this.ends(), head = {}, tail = {};
+      for (const comp of comps) comp.forEach((s, a) => {
+        const nx = comp[(a + 1) % comp.length];
+        for (const [c, m] of E[s]) if (this.cw[c][(m + 2) % 4] === nx) { head[s] = [c, m]; tail[nx] = [c, (m + 2) % 4]; }
+      });
+      this.spec = {};
+      for (const s of this.segs) {
+        const [c1, m1] = tail[s], [c2, m2] = head[s];
+        const a = this.over[c1].includes(m1) ? 'o' : 'u', b = this.over[c2].includes(m2) ? 'o' : 'u';
+        this.spec[s] = a === 'u' && b === 'o' ? 'ut' : a === 'o' && b === 'u' ? 'tu' : 'oo';
+      }
+    }
+
+    // ---- Kauffman states relative to segment i (paper I, §3; lattice iso Thm 6.9)
+    kauffman(i) {
+      const E = this.ends(), cf = this.cornerFace(), crossings = this.crossings;
+      const excluded = new Set();
+      for (const [c, m] of E[i]) { excluded.add(cf[c + '|' + m]); excluded.add(cf[c + '|' + ((m + 3) % 4)]); }
+      if (excluded.size !== 2) throw new Error('segment must border two distinct regions');
+      const states = [], used = new Set(), assign = [];
+      const rec = (t) => {
+        if (t === crossings.length) { states.push(assign.slice()); return; }
+        const c = crossings[t];
+        for (let k = 0; k < 4; k++) {
+          const f = cf[c + '|' + k];
+          if (excluded.has(f) || used.has(f)) continue;
+          used.add(f); assign.push(k); rec(t + 1); used.delete(f); assign.pop();
+        }
+      };
+      rec(0);
+      const cidx = {}; crossings.forEach((c, a) => (cidx[c] = a));
+      const key = (S) => S.join(','), index = new Map();
+      states.forEach((S, a) => index.set(key(S), a));
+      const up = states.map(() => []), hasDown = new Array(states.length).fill(false);
+      states.forEach((S, a) => {
+        for (const j of this.segs) {
+          const [[x, mx], [y, my]] = E[j];
+          if (S[cidx[x]] === mx && S[cidx[y]] === my) {
+            const T = S.slice(); T[cidx[x]] = (mx + 3) % 4; T[cidx[y]] = (my + 3) % 4;
+            const b = index.get(key(T));
+            if (b !== undefined) { up[a].push([j, b]); hasDown[b] = true; }
+          }
+        }
+      });
+      const mins = states.map((_, a) => a).filter((a) => !hasDown[a]);
+      if (mins.length !== 1) throw new Error('Kauffman poset must have a unique minimum');
+      const N = this.segs.length, dims = new Array(states.length).fill(null), order = [mins[0]];
+      dims[mins[0]] = new Array(N).fill(0);
+      for (let h = 0; h < order.length; h++) {
+        const a = order[h];
+        for (const [j, b] of up[a]) {
+          const d = dims[a].slice(); d[this.sidx[j]]++;
+          if (dims[b] === null) { dims[b] = d; order.push(b); }
+        }
+      }
+      return { states, up, dims, min: mins[0], crossings, excluded: [...excluded] };
+    }
+  }
+
+  // ------------------------------------------------------------------ polynomials
+  // multivariate: Map key -> {e: Int32Array, c: number}
+  const Poly = {
+    key: (e) => e.join(','),
+    one(N) { const e = new Int32Array(N); return new Map([[Poly.key(e), { e, c: 1 }]]); },
+    mono(e, c = 1) { const ee = Int32Array.from(e); return new Map([[Poly.key(ee), { e: ee, c }]]); },
+    addTerm(p, e, c) {
+      const k = Poly.key(e), t = p.get(k);
+      if (t) { t.c += c; if (t.c === 0) p.delete(k); } else if (c !== 0) p.set(k, { e: Int32Array.from(e), c });
+    },
+    add(a, b) { const r = new Map(); for (const v of a.values()) Poly.addTerm(r, v.e, v.c); for (const v of b.values()) Poly.addTerm(r, v.e, v.c); return r; },
+    mul(a, b) {
+      const r = new Map();
+      for (const u of a.values()) for (const v of b.values()) {
+        const e = new Int32Array(u.e.length);
+        for (let i = 0; i < e.length; i++) e[i] = u.e[i] + v.e[i];
+        Poly.addTerm(r, e, u.c * v.c);
+      }
+      return r;
+    },
+    pow(a, k, N) { let r = Poly.one(N); for (let i = 0; i < k; i++) r = Poly.mul(r, a); return r; },
+    lexGreater(a, b) { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; },
+    leading(p) { let best = null; for (const v of p.values()) if (!best || Poly.lexGreater(v.e, best.e)) best = v; return best; },
+    divExact(a, b) {
+      const r = new Map(); for (const v of a.values()) Poly.addTerm(r, v.e, v.c);
+      const q = new Map(), lb = Poly.leading(b);
+      let guard = 0;
+      while (r.size) {
+        const lr = Poly.leading(r), e = new Int32Array(lr.e.length);
+        for (let i = 0; i < e.length; i++) { e[i] = lr.e[i] - lb.e[i]; if (e[i] < 0) throw new Error('division not exact'); }
+        if (lr.c % lb.c !== 0) throw new Error('division not exact (coefficient)');
+        const c = lr.c / lb.c;
+        Poly.addTerm(q, e, c);
+        for (const v of b.values()) {
+          const e2 = new Int32Array(e.length);
+          for (let i = 0; i < e.length; i++) e2[i] = e[i] + v.e[i];
+          Poly.addTerm(r, e2, -c * v.c);
+        }
+        if (++guard > 2e6) throw new Error('division did not terminate');
+      }
+      return q;
+    },
+    equal(a, b) { if (a.size !== b.size) return false; for (const [k, v] of a) { const w = b.get(k); if (!w || w.c !== v.c) return false; } return true; },
+    terms(p) { return [...p.values()].sort((u, v) => { const du = u.e.reduce((s, x) => s + x, 0), dv = v.e.reduce((s, x) => s + x, 0); return du - dv || (Poly.lexGreater(v.e, u.e) ? -1 : 1); }); },
+  };
+
+  // F_{T(i)} from the Kauffman lattice (paper I, Cor. 6.8)
+  function F_T(D, i) {
+    const K = D.kauffman(i), p = new Map();
+    for (const d of K.dims) Poly.addTerm(p, d, 1);
+    return p;
+  }
+
+  // Laurent polynomials in t: Map deg -> coeff
+  const Laurent = {
+    fromF(D, F) {
+      const L = new Map(), w = D.segs.map((s) => ({ ut: 1, tu: -1, oo: 0 })[D.spec[s]]);
+      for (const v of F.values()) {
+        let deg = 0, tot = 0;
+        for (let a = 0; a < v.e.length; a++) { deg += w[a] * v.e[a]; tot += v.e[a]; }
+        const c = v.c * (tot % 2 ? -1 : 1);
+        L.set(deg, (L.get(deg) || 0) + c);
+        if (L.get(deg) === 0) L.delete(deg);
+      }
+      return L;
+    },
+    normalize(L) {
+      if (!L.size) return { coeffs: [], shift: 0 };
+      const degs = [...L.keys()], lo = Math.min(...degs), hi = Math.max(...degs);
+      const coeffs = []; for (let d = lo; d <= hi; d++) coeffs.push(L.get(d) || 0);
+      if (coeffs[coeffs.length - 1] < 0) for (let a = 0; a < coeffs.length; a++) coeffs[a] = -coeffs[a];
+      return { coeffs, shift: lo };
+    },
+    // symmetric (Conway-style) display: centre the polynomial
+    symmetric(coeffs) { const n = coeffs.length - 1; return coeffs.map((c, a) => [a - n / 2, c]); },
+  };
+
+  // ------------------------------------------------------------------ seeds with principal coefficients
+  class Seed {
+    constructor(segs, Bquiver) {
+      this.segs = segs.slice(); this.N = segs.length;
+      this.idx = {}; segs.forEach((s, a) => (this.idx[s] = a));
+      this.B = Bquiver.map((r) => r.map((x) => -x)); // DWZ convention
+      this.C = Array.from({ length: this.N }, (_, a) => Array.from({ length: this.N }, (_, b) => (a === b ? 1 : 0)));
+      this.F = segs.map(() => Poly.one(this.N));
+      this.history = [];
+    }
+    clone() {
+      const S = Object.create(Seed.prototype);
+      S.segs = this.segs; S.N = this.N; S.idx = this.idx;
+      S.B = this.B.map((r) => r.slice()); S.C = this.C.map((r) => r.slice());
+      S.F = this.F.slice(); S.history = this.history.slice();
+      return S;
+    }
+    mutate(s) {
+      const k = this.idx[s], N = this.N, B = this.B, C = this.C;
+      const ep = new Int32Array(N), en = new Int32Array(N);
+      for (let j = 0; j < N; j++) { if (C[j][k] > 0) ep[j] = C[j][k]; else en[j] = -C[j][k]; }
+      let pos = Poly.mono(ep), neg = Poly.mono(en);
+      for (let i = 0; i < N; i++) {
+        if (B[i][k] > 0) pos = Poly.mul(pos, Poly.pow(this.F[i], B[i][k], N));
+        else if (B[i][k] < 0) neg = Poly.mul(neg, Poly.pow(this.F[i], -B[i][k], N));
+      }
+      this.F[k] = Poly.divExact(Poly.add(pos, neg), this.F[k]);
+      const Bn = B.map((r) => r.slice()), Cn = C.map((r) => r.slice());
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        if (i === k || j === k) Bn[i][j] = -B[i][j];
+        else Bn[i][j] = B[i][j] + (B[i][k] > 0 && B[k][j] > 0 ? B[i][k] * B[k][j] : 0) - (B[i][k] < 0 && B[k][j] < 0 ? B[i][k] * B[k][j] : 0);
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        if (j === k) Cn[i][j] = -C[i][j];
+        else Cn[i][j] = C[i][j] + (C[i][k] > 0 && B[k][j] > 0 ? C[i][k] * B[k][j] : 0) - (C[i][k] < 0 && B[k][j] < 0 ? C[i][k] * B[k][j] : 0);
+      }
+      this.B = Bn; this.C = Cn; this.history.push(s);
+    }
+    // quiver of the current seed in the paper's drawing convention (arrow u->v when b_vu>0 in DWZ)
+    quiverArrows() {
+      const out = [];
+      for (let a = 0; a < this.N; a++) for (let b = 0; b < this.N; b++) if (this.B[b][a] > 0) out.push([this.segs[a], this.segs[b], this.B[b][a]]);
+      return out;
+    }
+    cvector(s) { const k = this.idx[s]; return this.C.map((r) => r[k]); }
+  }
+
+  // ------------------------------------------------------------------ diagram moves (shadow level)
+  function findBigons(D) {
+    const out = [];
+    for (const face of D.faces()) if (face.length === 2) {
+      const [[p, kp], [q, kq]] = face;
+      out.push({ p, kp, q, kq, j: D.cw[p][kp], k: D.cw[p][(kp + 1) % 4] });
+    }
+    return out;
+  }
+  function reduceBigon(D, b) {
+    const P = [0, 1, 2, 3].map((r) => D.cw[b.p][(b.kp + r) % 4]);
+    const Q = [0, 1, 2, 3].map((r) => D.cw[b.q][(b.kq + r) % 4]);
+    const cw = {};
+    for (const c of D.crossings) if (c != b.p && c != b.q) cw[c] = D.cw[c].slice();
+    cw[b.p] = [P[2], P[3], Q[2], Q[3]];
+    return new Diagram(cw, { name: D.name });
+  }
+  function triangles(D) { return D.faces().filter((f) => f.length === 3); }
+  function rd3(D, face, a) {
+    const succ = {};
+    for (const [c, k] of face) succ[D.cw[c][k]] = D.cw[c][(k + 1) % 4];
+    const c_ = succ[a], b_ = succ[c_];
+    const crossingWith = (u, v) => { for (const [c, k] of face) { const s = new Set([D.cw[c][k], D.cw[c][(k + 1) % 4]]); if (s.has(u) && s.has(v)) return c; } };
+    const P = crossingWith(a, c_), Qx = crossingWith(a, b_), R = crossingWith(b_, c_);
+    const rot = (cc, s, pos) => { const v = D.cw[cc], m = v.indexOf(s); return [0, 1, 2, 3].map((r) => v[mod(m - pos + r, 4)]); };
+    const p_ = rot(P, a, 1), q_ = rot(Qx, a, 3), r_ = rot(R, b_, 0);
+    const cw = {};
+    for (const cc of D.crossings) if (cc != P && cc != Qx && cc != R) cw[cc] = D.cw[cc].slice();
+    cw[P] = [p_[0], q_[0], c_, b_];
+    cw[Qx] = [b_, a, r_[2], p_[3]];
+    cw[R] = [c_, q_[1], r_[1], a];
+    return { D: new Diagram(cw, { name: D.name }), abc: [a, b_, c_] };
+  }
+  function knotClusterSequence(D0, maxDepth = 3, prefer = {}) {
+    let D = D0;
+    const muRed = [], pairs = [], log = [];
+    const prefB = (prefer.bigons || []).map((p) => p.slice().sort((a, b) => a - b).join(','));
+    const prefR = (prefer.rd3 || []).slice();
+    while (D.crossings.length > 2) {
+      const bigs = findBigons(D);
+      if (bigs.length) {
+        let b = bigs[0];
+        for (const key of prefB) { const hit = bigs.find((x) => [x.j, x.k].sort((u, v) => u - v).join(',') === key); if (hit) { b = hit; break; } }
+        if (prefB.length && [b.j, b.k].sort((u, v) => u - v).join(',') === prefB[0]) prefB.shift();
+        const lo = Math.min(b.j, b.k), hi = Math.max(b.j, b.k);
+        muRed.push(lo, hi); pairs.push([lo, hi]); log.push({ type: 'bigon', segs: [lo, hi] });
+        D = reduceBigon(D, b);
+        continue;
+      }
+      let found = null, frontier = [{ D, moves: [], last: null }];
+      while (prefR.length && !found) {
+        const want = prefR.shift(), a = want[0], key = want.slice().sort((u, v) => u - v).join(',');
+        for (const face of triangles(D)) {
+          const segsF = new Set(); for (const [c, k] of face) { segsF.add(D.cw[c][k]); segsF.add(D.cw[c][(k + 1) % 4]); }
+          if ([...segsF].sort((u, v) => u - v).join(',') !== key) continue;
+          const r = rd3(D, face, a);
+          if (findBigons(r.D).length) { found = { D: r.D, moves: [r.abc] }; break; }
+        }
+      }
+      for (let depth = 0; depth < maxDepth && !found; depth++) {
+        const next = [];
+        for (const node of frontier) {
+          for (const face of triangles(node.D)) {
+            const verts = new Set(face.map(([c]) => c));
+            if (node.last && [...verts].some((v) => node.last.has(v))) continue;
+            for (const [c, k] of face) {
+              const r = rd3(node.D, face, node.D.cw[c][k]);
+              const moves = node.moves.concat([r.abc]);
+              if (findBigons(r.D).length) { found = { D: r.D, moves }; break; }
+              next.push({ D: r.D, moves, last: verts });
+            }
+            if (found) break;
+          }
+          if (found) break;
+        }
+        frontier = next;
+      }
+      if (!found) throw new Error('no admissible RD3 sequence found (increase depth)');
+      D = found.D;
+      for (const [a, b, c] of found.moves) { muRed.push(a, b, c, a, b, c, b, c, b); log.push({ type: 'RD3', segs: [a, b, c] }); }
+    }
+    const c0 = D.crossings[0], v = D.cw[c0];
+    const hp = [[Math.min(v[0], v[2]), Math.max(v[0], v[2])], [Math.min(v[1], v[3]), Math.max(v[1], v[3])]];
+    const muHopf = [hp[0][0], hp[0][1], hp[1][0], hp[1][1]];
+    pairs.push(...hp); log.push({ type: 'Hopf', segs: muHopf });
+    const sigma = {};
+    for (const s of D0.segs) sigma[s] = s;
+    for (const [u, w] of pairs) { sigma[u] = w; sigma[w] = u; }
+    const mu = muRed.concat(muHopf, muRed.slice().reverse().map((s) => sigma[s]));
+    return { mu, sigma, log, muRed, muHopf };
+  }
+
+  // ------------------------------------------------------------------ layout (Tutte + smooth strands)
+  function layout(D, opts = {}) {
+    const faces = D.faces();
+    let outer = opts.outerFace;
+    if (outer === undefined || outer === null) { outer = 0; faces.forEach((f, a) => { if (f.length > faces[outer].length) outer = a; }); }
+    const outerCross = [];
+    for (const [c] of faces[outer]) if (!outerCross.includes(c)) outerCross.push(c);
+    const pos = {};
+    outerCross.forEach((c, t) => { const ang = Math.PI / 2 - (TAU * t) / outerCross.length; pos[c] = [Math.cos(ang), Math.sin(ang)]; });
+    const inner = D.crossings.filter((c) => !(c in pos)), ii = {};
+    inner.forEach((c, a) => (ii[c] = a));
+    const n = inner.length;
+    if (n) {
+      const A = Array.from({ length: n }, () => new Array(n).fill(0)), bx = new Array(n).fill(0), by = new Array(n).fill(0);
+      const E = D.ends();
+      for (const s of D.segs) {
+        const [[c1], [c2]] = E[s];
+        for (const [u, w] of [[c1, c2], [c2, c1]]) {
+          if (!(u in ii)) continue;
+          A[ii[u]][ii[u]] += 1;
+          if (w in ii) A[ii[u]][ii[w]] -= 1; else { bx[ii[u]] += pos[w][0]; by[ii[u]] += pos[w][1]; }
+        }
+      }
+      const solve = (M, b) => {
+        const m = M.map((r, a) => r.concat([b[a]]));
+        for (let col = 0; col < n; col++) {
+          let piv = col; for (let r = col + 1; r < n; r++) if (Math.abs(m[r][col]) > Math.abs(m[piv][col])) piv = r;
+          [m[col], m[piv]] = [m[piv], m[col]];
+          for (let r = 0; r < n; r++) if (r !== col) { const f = m[r][col] / m[col][col]; for (let cc = col; cc <= n; cc++) m[r][cc] -= f * m[col][cc]; }
+        }
+        return m.map((r, a) => r[n] / r[a]);
+      };
+      const xs = solve(A, bx), ys = solve(A, by);
+      inner.forEach((c, a) => (pos[c] = [xs[a], ys[a]]));
+    }
+    if (opts.positions) for (const c in opts.positions) pos[c] = opts.positions[c].slice();
+    // orientation check: inner faces must be traversed counterclockwise (math coords)
+    for (const [f, face] of faces.entries()) {
+      if (f === outer) continue;
+      const cs = []; for (const [c] of face) if (!cs.includes(c)) cs.push(c);
+      if (cs.length < 3) continue;
+      let area = 0;
+      for (let a = 0; a < cs.length; a++) { const p = pos[cs[a]], q = pos[cs[(a + 1) % cs.length]]; area += p[0] * q[1] - q[0] * p[1]; }
+      if (Math.abs(area) < 1e-9) continue;
+      if (area < 0) for (const c in pos) pos[c][0] = -pos[c][0];
+      break;
+    }
+    if (opts.rotate) for (const c in pos) { const [x, y] = pos[c], r = opts.rotate; pos[c] = [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)]; }
+    // strand directions at each crossing
+    const theta = {};
+    for (const c of D.crossings) {
+      const ideal = [0, 1, 2, 3].map((m) => { const [c2] = D.otherEnd(c, m); return Math.atan2(pos[c2][1] - pos[c][1], pos[c2][0] - pos[c][0]); });
+      const cm = (a, b) => Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b));
+      let pA = cm(ideal[0], ideal[2] + Math.PI), pB = cm(ideal[1], ideal[3] + Math.PI);
+      let d = mod(pA - pB, TAU);
+      if (d > Math.PI) { pB += Math.PI; d = mod(pA - pB, TAU); }
+      const minSep = 0.95;
+      if (d < minSep) { const del = (minSep - d) / 2; pA += del; pB -= del; }
+      else if (d > Math.PI - minSep) { const del = (d - (Math.PI - minSep)) / 2; pA -= del; pB += del; }
+      theta[c] = [pA, pB, pA + Math.PI, pB + Math.PI];
+    }
+    // Bezier per segment
+    const E = D.ends(), curves = {}, mult = {};
+    for (const s of D.segs) { const [[c1], [c2]] = E[s]; const key = [c1, c2].sort().join('~'); mult[key] = (mult[key] || 0) + 1; }
+    for (const s of D.segs) {
+      const [[c1, m1], [c2, m2]] = E[s];
+      const P0 = pos[c1], P3 = pos[c2];
+      const len = Math.hypot(P3[0] - P0[0], P3[1] - P0[1]);
+      const k = mult[[c1, c2].sort().join('~')] > 1 ? 0.62 : 0.42;
+      const u1 = [Math.cos(theta[c1][m1]), Math.sin(theta[c1][m1])], u2 = [Math.cos(theta[c2][m2]), Math.sin(theta[c2][m2])];
+      curves[s] = { c1, m1, c2, m2, P: [P0, [P0[0] + k * len * u1[0], P0[1] + k * len * u1[1]], [P3[0] + k * len * u2[0], P3[1] + k * len * u2[1]], P3] };
+    }
+    // Hopf link: draw two genuine overlapping circles (a single cubic per arc)
+    if (D.crossings.length === 2 && !opts.positions) {
+      const [A, Bc] = D.crossings, cx = 0.3, r = 0.62, yc = Math.sqrt(r * r - cx * cx), phi = Math.atan2(yc, cx);
+      pos[A] = [0, yc]; pos[Bc] = [0, -yc];
+      const ang = (x, y) => Math.atan2(y, x);
+      const vA = D.cw[A], role = {}; // left-outer, right-outer, left-inner, right-inner
+      role[vA[0]] = 'lo'; role[vA[1]] = 'ro'; role[vA[2]] = 'li'; role[vA[3]] = 'ri';
+      const dirA = { lo: ang(-yc, cx), ro: ang(yc, cx), li: ang(yc, -cx), ri: ang(-yc, -cx) };
+      const dirB = { lo: ang(-yc, -cx), li: ang(yc, cx), ro: ang(yc, -cx), ri: ang(-yc, cx) };
+      theta[A] = vA.map((s) => dirA[role[s]]);
+      theta[Bc] = D.cw[Bc].map((s) => dirB[role[s]]);
+      const E2 = D.ends();
+      for (const s of D.segs) {
+        const span = role[s][1] === 'i' ? 2 * phi : TAU - 2 * phi, Lc = r * (4 / 3) * Math.tan(span / 4);
+        const [[c1, m1], [c2, m2]] = E2[s];
+        const P0 = pos[c1], P3 = pos[c2], t1 = theta[c1][m1], t2 = theta[c2][m2];
+        curves[s] = { c1, m1, c2, m2, P: [P0, [P0[0] + Lc * Math.cos(t1), P0[1] + Lc * Math.sin(t1)], [P3[0] + Lc * Math.cos(t2), P3[1] + Lc * Math.sin(t2)], P3] };
+      }
+    }
+    return { pos, theta, curves, outer };
+  }
+  const bez = {
+    point(P, t) { const u = 1 - t; return [0, 1].map((d) => u * u * u * P[0][d] + 3 * u * u * t * P[1][d] + 3 * u * t * t * P[2][d] + t * t * t * P[3][d]); },
+    tangent(P, t) { const u = 1 - t; return [0, 1].map((d) => 3 * u * u * (P[1][d] - P[0][d]) + 6 * u * t * (P[2][d] - P[1][d]) + 3 * t * t * (P[3][d] - P[2][d])); },
+    split(P, t) { // returns [left, right]
+      const lerp = (a, b) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      const a = lerp(P[0], P[1]), b = lerp(P[1], P[2]), c = lerp(P[2], P[3]), d = lerp(a, b), e = lerp(b, c), f = lerp(d, e);
+      return [[P[0], a, d, f], [f, e, c, P[3]]];
+    },
+    reverse(P) { return [P[3], P[2], P[1], P[0]]; },
+  };
+  function polyArea(pts) { let a = 0; for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+  function geometry(D, L) {
+    // segment midpoints, label anchors, corner marker anchors
+    const cf = D.cornerFace(), faces = D.faces(), area = {};
+    faces.forEach((face, f) => { const pts = []; for (const [c] of face) pts.push(L.pos[c]); area[f] = f === L.outer ? 1e9 : Math.abs(polyArea(pts)) + 0.02 * face.length; });
+    const mid = {}, label = {};
+    let minLen = Infinity;
+    for (const s of D.segs) { const P = L.curves[s].P; minLen = Math.min(minLen, Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1])); }
+    for (const s of D.segs) {
+      const cv = L.curves[s], M = bez.point(cv.P, 0.5), T = bez.tangent(cv.P, 0.5), tl = Math.hypot(T[0], T[1]) || 1;
+      const right = [T[1] / tl, -T[0] / tl];
+      const fR = cf[cv.c1 + '|' + cv.m1], fL = cf[cv.c1 + '|' + ((cv.m1 + 3) % 4)];
+      const sgn = area[fR] >= area[fL] ? 1 : -1, off = 0.16;
+      mid[s] = M; label[s] = [M[0] + sgn * off * right[0], M[1] + sgn * off * right[1]];
+    }
+    const corner = {};
+    for (const c of D.crossings) for (let k = 0; k < 4; k++) {
+      const a = L.theta[c][k], b = L.theta[c][(k + 1) % 4], d = mod(a - b, TAU), bis = a - d / 2, r = 0.16;
+      corner[c + '|' + k] = [L.pos[c][0] + r * Math.cos(bis), L.pos[c][1] + r * Math.sin(bis)];
+    }
+    return { mid, label, corner };
+  }
+
+  // ------------------------------------------------------------------ Hasse diagram layout
+  function hasse(K) {
+    const rank = K.dims.map((d) => d.reduce((s, x) => s + x, 0)), R = Math.max(...rank), levels = [];
+    for (let r = 0; r <= R; r++) levels.push([]);
+    K.dims.forEach((_, a) => levels[rank[a]].push(a));
+    const down = K.states.map(() => []);
+    K.up.forEach((lst, a) => lst.forEach(([j, b]) => down[b].push(a)));
+    const x = {};
+    levels[0].forEach((a, t) => (x[a] = t));
+    for (let it = 0; it < 4; it++) for (let r = 1; r <= R; r++) {
+      const lv = levels[r];
+      lv.sort((a, b) => { const ma = down[a].reduce((s, z) => s + (x[z] ?? 0), 0) / (down[a].length || 1), mb = down[b].reduce((s, z) => s + (x[z] ?? 0), 0) / (down[b].length || 1); return ma - mb; });
+      lv.forEach((a, t) => (x[a] = t - (lv.length - 1) / 2));
+      if (r === 1) levels[0].forEach((a) => (x[a] = 0));
+    }
+    return { levels, x, rank, R };
+  }
+
+  // ------------------------------------------------------------------ formatting helpers
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+  const sup = (n) => String(n).split('').map((ch) => SUP[ch] || ch).join('');
+  const sub = (n) => String(n).split('').map((ch) => SUB[ch] || ch).join('');
+  function fmtMono(D, e, tex) {
+    const parts = [];
+    e.forEach((x, a) => { if (x > 0) parts.push(tex ? `y_{${D.segs[a]}}${x > 1 ? '^{' + x + '}' : ''}` : `y${sub(D.segs[a])}${x > 1 ? sup(x) : ''}`); });
+    return parts.length ? parts.join(tex ? '' : '') : '1';
+  }
+  function fmtF(D, F, tex) { return Poly.terms(F).map((v) => (v.c !== 1 ? v.c : '') + fmtMono(D, v.e, tex)).join(' + '); }
+  function fmtLaurent(coeffs, shift, tex, sym) {
+    const out = [];
+    coeffs.forEach((c, a) => {
+      if (!c) return;
+      const d = sym ? a - (coeffs.length - 1) / 2 : a + (shift || 0);
+      const mag = Math.abs(c), sgn = c < 0 ? '−' : '+';
+      let tpart = '';
+      if (d !== 0) { const dd = Number.isInteger(d) ? d : (2 * d) + '/2'; tpart = tex ? `t^{${dd}}`.replace('t^{1}', 't') : 't' + (d === 1 ? '' : sup(dd)); }
+      out.push([sgn, (mag !== 1 || !tpart ? mag : '') + tpart]);
+    });
+    return out.map(([s, m], a) => (a === 0 ? (s === '−' ? '−' : '') + m : ` ${s} ${m}`)).join('').replace(/−/g, tex ? '-' : '−');
+  }
+
+  const API = { Diagram, Poly, F_T, Laurent, Seed, findBigons, reduceBigon, triangles, rd3, knotClusterSequence, layout, geometry, bez, hasse, fmtF, fmtMono, fmtLaurent, mod, TAU };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.KC = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>(function () {
+  'use strict';
+  const KC = window.KC;
+  const $ = (id) => document.getElementById(id);
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  const SC = 100; // layout units -> svg units
+  const sc = (p) => [p[0] * SC, -p[1] * SC];
+  const F8POS = { 0: [0, 1.0], 1: [0, 0.02], 2: [-0.98, -0.72], 3: [0.98, -0.72] };
+  const LIB = [
+    { id: '4_1', name: 'Figure-eight 4₁ (labels of papers I–II)', pd: [[3, 1, 4, 8], [7, 5, 8, 4], [5, 2, 6, 3], [1, 6, 2, 7]], pos: F8POS, prefer: { bigons: [[4, 8], [2, 6]] } },
+    { id: '4_1f', name: '4₁ diagram, one crossing switched (unknot)', pd: [[8, 3, 1, 4], [7, 5, 8, 4], [5, 2, 6, 3], [1, 6, 2, 7]], pos: F8POS },
+    { id: '3_1', name: 'Trefoil 3₁', pd: [[1, 4, 2, 5], [3, 6, 4, 1], [5, 2, 6, 3]], outerSegs: '2,4,6' },
+    { id: 'hopf', name: 'Hopf link', cw: { 0: [1, 3, 2, 4], 1: [2, 3, 1, 4] } },
+    { id: '5_1', name: '5₁', pd: [[1, 6, 2, 7], [3, 8, 4, 9], [5, 10, 6, 1], [7, 2, 8, 3], [9, 4, 10, 5]] },
+    { id: '5_2', name: '5₂', pd: [[1, 4, 2, 5], [3, 8, 4, 9], [5, 10, 6, 1], [9, 6, 10, 7], [7, 2, 8, 3]] },
+    { id: '6_1', name: '6₁', pd: [[1, 4, 2, 5], [7, 10, 8, 11], [3, 9, 4, 8], [9, 3, 10, 2], [5, 12, 6, 1], [11, 6, 12, 7]] },
+    { id: '6_2', name: '6₂', pd: [[1, 4, 2, 5], [5, 10, 6, 11], [3, 9, 4, 8], [9, 3, 10, 2], [7, 12, 8, 1], [11, 6, 12, 7]] },
+    { id: '6_3', name: '6₃ = [2,1,1,2] (labels of paper II, Ex. 1.15)', pd: [[1, 11, 2, 10], [9, 4, 10, 5], [5, 2, 6, 3], [11, 7, 12, 6], [7, 1, 8, 12], [3, 8, 4, 9]], prefer: { bigons: [[7, 12], [4, 9], [1, 11], [3, 5]] } },
+    { id: '7_1', name: '7₁', pd: [[1, 8, 2, 9], [3, 10, 4, 11], [5, 12, 6, 13], [7, 14, 8, 1], [9, 2, 10, 3], [11, 4, 12, 5], [13, 6, 14, 7]] },
+    { id: '7_2', name: '7₂', pd: [[1, 4, 2, 5], [3, 10, 4, 11], [5, 14, 6, 1], [7, 12, 8, 13], [11, 8, 12, 9], [13, 6, 14, 7], [9, 2, 10, 3]] },
+    { id: 'bor', name: 'Borromean rings (labels of paper II, §4.2)', cw: { 1: [5, 1, 3, 6], 2: [1, 4, 9, 2], 3: [3, 2, 8, 7], 4: [4, 5, 11, 10], 5: [11, 6, 7, 12], 6: [9, 10, 12, 8] }, prefer: { rd3: [[1, 2, 3]], bigons: [[4, 5], [6, 7], [8, 9], [1, 12]] } },
+  ];
+  const S = { D: null, L: null, G: null, entry: null, seg: null, K: null, F: null, H: null, top: null, state: 0,
+    showQ: false, showLayers: true, showStates: true, mode: 'inspect', seed: null, kc: null, step: 0, tikz: 'diagram', switched: 0 };
+
+  // ------------------------------------------------------------------ loading
+  function msg(text, bad) { const m = $('msg'); m.textContent = text || ''; m.className = bad ? 'msg bad' : 'msg'; }
+  function buildDiagram(e) {
+    if (e.pd) return KC.Diagram.fromPD(e.pd, e.comps || null, e.name);
+    return new KC.Diagram(e.cw, { name: e.name }).setAlternating();
+  }
+  function outerFor(D, e) {
+    if (!e || !e.outerSegs) return undefined;
+    const fs = D.faces();
+    for (let f = 0; f < fs.length; f++) if (D.faceSegments(f).join(',') === e.outerSegs) return f;
+    return undefined;
+  }
+  function load(e) {
+    try {
+      const D = buildDiagram(e);
+      if (D.faces().length !== D.crossings.length + 2) throw new Error('the diagram is not connected and planar (faces ≠ crossings + 2)');
+      S.D = D; S.entry = e; S.switched = 0;
+      S.L = KC.layout(D, { positions: e.pos, outerFace: outerFor(D, e) });
+      S.G = KC.geometry(D, S.L);
+      S.seg = D.segs[0]; S.kc = null; S.step = 0;
+      S.seed = new KC.Seed(D.segs, D.B());
+      computeModule();
+      msg('');
+      renderAll();
+    } catch (err) { msg('Could not load this diagram: ' + err.message, true); }
+  }
+  function computeModule() {
+    const D = S.D;
+    S.K = D.kauffman(S.seg);
+    S.F = KC.F_T(D, S.seg);
+    S.H = KC.hasse(S.K);
+    let top = S.K.dims[0];
+    for (const d of S.K.dims) if (sum(d) > sum(top)) top = d;
+    S.top = top; S.state = S.K.min;
+  }
+
+  // ------------------------------------------------------------------ formatting
+  function monoText(D, d) {
+    const parts = [];
+    d.forEach((x, a) => { if (x > 0) parts.push(D.segs[a] + (x > 1 ? sup(x) : '')); });
+    return parts.length ? parts.join(',') : '0';
+  }
+  const SUPC = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '/': 'ᐟ' };
+  function sup(n) { return String(n).split('').map((c) => SUPC[c] || c).join(''); }
+  function rawLaurent(D, F) {
+    const L = KC.Laurent.fromF(D, F);
+    if (!L.size) return { coeffs: [0], shift: 0 };
+    const degs = [...L.keys()], lo = Math.min(...degs), hi = Math.max(...degs), coeffs = [];
+    for (let d = lo; d <= hi; d++) coeffs.push(L.get(d) || 0);
+    return { coeffs, shift: lo };
+  }
+  function alexText(D, F) {
+    const n = KC.Laurent.normalize(KC.Laurent.fromF(D, F));
+    if (!n.coeffs.length) return { norm: '0', sym: '0', key: '0' };
+    return { norm: KC.fmtLaurent(n.coeffs, 0, false, false), sym: KC.fmtLaurent(n.coeffs, 0, false, true), key: n.coeffs.join(',') };
+  }
+  function polyHTML(D, F, limit) {
+    const terms = KC.Poly.terms(F);
+    const str = (v) => (v.c !== 1 ? v.c : '') + KC.fmtMono(D, v.e, false);
+    if (!limit || terms.length <= limit) return terms.map(str).join(' + ');
+    return `${terms.slice(0, limit).map(str).join(' + ')} + … <span class="muted">(${terms.length} terms)</span>`;
+  }
+  const typeName = { ut: 'under → over', tu: 'over → under', oo: 'same type' }, typeVal = { ut: '−t', tu: '−t⁻¹', oo: '−1' };
+
+  // ------------------------------------------------------------------ diagram SVG
+  function bez(P) { const p = P.map(sc); return `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)} C${p[1][0].toFixed(2)} ${p[1][1].toFixed(2)} ${p[2][0].toFixed(2)} ${p[2][1].toFixed(2)} ${p[3][0].toFixed(2)} ${p[3][1].toFixed(2)}`; }
+  function renderDiagram() {
+    const D = S.D, L = S.L, G = S.G, svg = $('dg');
+    const xs = [], ys = [];
+    for (const s of D.segs) { for (const p of L.curves[s].P) { const q = sc(p); xs.push(q[0]); ys.push(q[1]); } const q = sc(G.label[s]); xs.push(q[0]); ys.push(q[1]); }
+    const pad = 22, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+    svg.setAttribute('viewBox', `${x0.toFixed(1)} ${y0.toFixed(1)} ${(x1 - x0).toFixed(1)} ${(y1 - y0).toFixed(1)}`);
+    const lay = (s) => (S.showLayers && S.mode === 'inspect' ? ' l' + Math.min(S.top[D.sidx[s]], 3) : '');
+    const quiverOn = S.showQ || S.mode === 'mutate';
+    let h = '';
+    for (const s of D.segs) h += `<path class="seg${lay(s)}${quiverOn ? ' faint' : ''}${s === S.seg && S.mode === 'inspect' ? ' sel' : ''}" d="${bez(L.curves[s].P)}"/>`;
+    if (D.over && !quiverOn) for (const c of D.crossings) for (const m of D.over[c]) {
+      const s = D.cw[c][m], cv = L.curves[s];
+      const part = cv.c1 == c && cv.m1 === m ? KC.bez.split(cv.P, 0.24)[0] : KC.bez.split(cv.P, 0.76)[1];
+      h += `<path class="halo" d="${bez(part)}"/><path class="seg${lay(s)}${s === S.seg && S.mode === 'inspect' ? ' sel' : ''}" d="${bez(part)}"/>`;
+    }
+    if (S.mode === 'inspect') {
+      for (const s of D.segs) h += `<path class="hit" data-seg="${s}" d="${bez(L.curves[s].P)}"><title>segment ${s}: click to use as i</title></path>`;
+      if (!quiverOn) for (const c of D.crossings) { const p = sc(L.pos[c]); h += `<circle class="xhit" data-cross="${c}" cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="9"><title>click to switch this crossing</title></circle>`; }
+      if (!quiverOn) for (const s of D.segs) { const q = sc(G.label[s]); h += `<text class="lab ${D.spec ? D.spec[s] : ''}" x="${q[0].toFixed(2)}" y="${q[1].toFixed(2)}" dy="4">${s}</text>`; }
+      if (S.showStates && !quiverOn) S.K.states[S.state].forEach((k, t) => { const c = S.K.crossings[t], q = sc(G.corner[c + '|' + k]); h += `<circle class="marker" cx="${q[0].toFixed(2)}" cy="${q[1].toFixed(2)}" r="3.6"/>`; });
+    }
+    if (quiverOn) h += quiverSVG();
+    svg.innerHTML = h;
+  }
+  function quiverSVG() {
+    const D = S.D, G = S.G;
+    let arrows, h = '';
+    if (S.mode === 'mutate') arrows = S.seed.quiverArrows().map(([u, v, m]) => [u, v, m, false]);
+    else {
+      const raw = D.arrowsWith2cycles(), set = new Set(raw.map(([u, v]) => u + '>' + v));
+      arrows = raw.map(([u, v]) => [u, v, 1, set.has(v + '>' + u)]);
+    }
+    for (const [u, v, m, dashed] of arrows) {
+      const a = sc(G.mid[u]), b = sc(G.mid[v]), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, r = 10;
+      const ax = a[0] + (dx / len) * r, ay = a[1] + (dy / len) * r, bx = b[0] - (dx / len) * (r + 1.5), by = b[1] - (dy / len) * (r + 1.5);
+      if (dashed) { const nx = (-dy / len) * 7, ny = (dx / len) * 7; h += `<path class="qa dashed" d="M${ax.toFixed(2)} ${ay.toFixed(2)} Q${((ax + bx) / 2 + nx).toFixed(2)} ${((ay + by) / 2 + ny).toFixed(2)} ${bx.toFixed(2)} ${by.toFixed(2)}" marker-end="url(#ah)"/>`; }
+      else h += `<line class="qa" x1="${ax.toFixed(2)}" y1="${ay.toFixed(2)}" x2="${bx.toFixed(2)}" y2="${by.toFixed(2)}" marker-end="url(#ah)"/>`;
+      if (m > 1) h += `<text class="mult" x="${((ax + bx) / 2).toFixed(2)}" y="${((ay + by) / 2).toFixed(2)}" dy="3">${m}</text>`;
+    }
+    for (const s of D.segs) {
+      const p = sc(G.mid[s]);
+      let cls = '';
+      if (S.mode === 'mutate') { const cv = S.seed.cvector(s); cls = cv.some((x) => x > 0) ? ' pos' : ' neg'; }
+      else if (s === S.seg) cls = ' selq';
+      h += `<g class="qv${cls}" data-qv="${s}"><circle cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="9.5"/><text x="${p[0].toFixed(2)}" y="${p[1].toFixed(2)}" dy="3.8">${s}</text><title>${S.mode === 'mutate' ? 'click to mutate at ' + s : 'segment ' + s}</title></g>`;
+    }
+    return h;
+  }
+
+  // ------------------------------------------------------------------ side panels
+  function renderModule() {
+    const D = S.D, i = S.seg, K = S.K;
+    const layers = {};
+    D.segs.forEach((s, a) => { (layers[S.top[a]] = layers[S.top[a]] || []).push(s); });
+    const layerTxt = Object.keys(layers).sort((a, b) => a - b).map((d) => `K(${d}) = {${layers[d].join(', ')}}`).join('; ');
+    const supp = D.segs.filter((s, a) => S.top[a] > 0);
+    const raw = rawLaurent(D, S.F), at = alexText(D, S.F);
+    const specRows = supp.map((s) => `<tr><td>y${sub(s)}</td><td>${typeName[D.spec[s]]}</td><td>${typeVal[D.spec[s]]}</td></tr>`).join('');
+    $('tab-module').innerHTML = `
+      <p class="lead">Segment <b>i = ${i}</b>${S.switched ? ` · ${S.switched} crossing${S.switched > 1 ? 's' : ''} switched` : ''}. Click another segment on the diagram to change i; click a crossing to switch it.</p>
+      <dl class="facts">
+        <dt>Layers</dt><dd>${layerTxt}</dd>
+        <dt>dim T(${i})</dt><dd>${monoText(D, S.top)} <span class="muted">(total ${sum(S.top)})</span></dd>
+        <dt>Submodules</dt><dd>${K.states.length} = number of Kauffman states relative to ${i}</dd>
+      </dl>
+      <div class="formula"><span class="muted">F</span><sub>T(${i})</sub> = ${polyHTML(D, S.F, 60)}</div>
+      <table class="spec"><thead><tr><th>variable</th><th>segment runs</th><th>specialize to</th></tr></thead><tbody>${specRows || '<tr><td colspan="3">T(i) is zero</td></tr>'}</tbody></table>
+      <div class="formula">F<sub>T(${i})</sub>|<sub>t</sub> = ${KC.fmtLaurent(raw.coeffs, raw.shift, false, false) || '0'}</div>
+      <div class="formula big">Δ ≐ ${at.norm} <span class="muted">≐ ${at.sym}</span></div>
+      <p><button id="allseg">Check every segment</button> <span id="allres" class="muted"></span></p>`;
+    $('allseg').onclick = () => {
+      const keys = new Set();
+      for (const s of D.segs) keys.add(alexText(D, KC.F_T(D, s)).key);
+      $('allres').innerHTML = keys.size === 1 ? `<span class="ok">✓ all ${D.segs.length} segments give the same Δ</span>` : `<span class="bad">different results: ${[...keys].join(' | ')}</span>`;
+    };
+  }
+  function sub(n) { const m = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' }; return String(n).split('').map((c) => m[c] || c).join(''); }
+
+  function renderLattice() {
+    const K = S.K, H = S.H, D = S.D, box = $('tab-lattice');
+    if (K.states.length > 400) { box.innerHTML = `<p class="muted">${K.states.length} states: too many to draw.</p>`; return; }
+    const dx = 70, dy = 58, pos = {};
+    H.levels.forEach((lv, r) => lv.forEach((a) => (pos[a] = [H.x[a] * dx, -r * dy])));
+    const xs = Object.values(pos).map((p) => p[0]), ys = Object.values(pos).map((p) => p[1]);
+    const x0 = Math.min(...xs) - 50, x1 = Math.max(...xs) + 50, y0 = Math.min(...ys) - 22, y1 = Math.max(...ys) + 22;
+    let h = '';
+    K.up.forEach((lst, a) => lst.forEach(([j, b]) => {
+      const p = pos[a], q = pos[b];
+      h += `<line class="he" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/><text class="hl" x="${(p[0] + q[0]) / 2}" y="${(p[1] + q[1]) / 2}" dy="3">${j}</text>`;
+    }));
+    K.states.forEach((_, a) => {
+      const t = monoText(D, K.dims[a]), w = Math.max(18, 7 * t.length + 8), p = pos[a];
+      h += `<g class="hn${a === S.state ? ' on' : ''}" data-node="${a}"><rect x="${p[0] - w / 2}" y="${p[1] - 10}" width="${w}" height="20" rx="5"/><text x="${p[0]}" y="${p[1]}" dy="4">${t}</text></g>`;
+    });
+    box.innerHTML = `<p class="lead">Kauffman states relative to segment ${S.seg} = submodules of T(${S.seg}). Each node shows its dimension vector, and each edge is a transposition labelled by its segment. Click a node to see that state’s markers on the diagram.</p>
+      <svg id="hs" viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" role="img" aria-label="Hasse diagram">${h}</svg>`;
+    $('hs').addEventListener('click', (ev) => {
+      const g = ev.target.closest('[data-node]');
+      if (!g) return;
+      S.state = +g.dataset.node; S.showStates = true; $('tStates').checked = true;
+      renderDiagram(); renderLattice();
+    });
+  }
+
+  function sigmaCycles(sigma) {
+    const seen = new Set(), out = [];
+    for (const s of Object.keys(sigma).map(Number).sort((a, b) => a - b)) {
+      if (seen.has(s) || sigma[s] === s) continue;
+      out.push(`(${s} ${sigma[s]})`); seen.add(s); seen.add(sigma[s]);
+    }
+    return out.join('');
+  }
+  function runKnotCluster() {
+    const D = S.D, out = $('kcout');
+    try {
+      const t0 = performance.now();
+      const seq = KC.knotClusterSequence(D, 3, (S.entry && S.entry.prefer) || {});
+      const seed = new KC.Seed(D.segs, D.B());
+      for (const s of seq.mu) seed.mutate(s);
+      const ms = Math.round(performance.now() - t0);
+      const Qt = new Set(seed.quiverArrows().map(([u, v, m]) => `${v}>${u}:${m}`));
+      const isoOK = D.quiverArrows().every(([u, v, m]) => Qt.has(`${seq.sigma[u]}>${seq.sigma[v]}:${m}`)) && Qt.size === D.quiverArrows().length;
+      const alex0 = alexText(D, KC.F_T(D, D.segs[0])).key;
+      let allOK = true, rows = '';
+      for (const i of D.segs) {
+        const Fi = seed.F[seed.idx[i]], FT = KC.F_T(D, seq.sigma[i]), eq = KC.Poly.equal(Fi, FT), al = alexText(D, Fi);
+        allOK = allOK && eq;
+        rows += `<tr><td>x${sub(i)}</td><td>T(${seq.sigma[i]})</td><td class="poly">${polyHTML(D, Fi, 6)}</td><td>${eq ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td><td>${al.key === alex0 ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td></tr>`;
+      }
+      const steps = seq.log.map((l) => l.type === 'bigon' ? `bigon (${l.segs.join(',')}) → μ${sub(l.segs[0])}μ${sub(l.segs[1])}` : l.type === 'RD3' ? `R3 move (a,b,c) = (${l.segs.join(',')}) → a,b,c,a,b,c,b,c,b` : `Hopf link on ${l.segs.join(', ')} → one mutation each`).join('<br>');
+      S.kc = seq; S.step = 0;
+      out.innerHTML = `<div class="steps">${steps}</div>
+        <p><b>μ</b> (${seq.mu.length} mutations): ${seq.mu.join(', ')}</p>
+        <p><b>σ</b> = ${sigmaCycles(seq.sigma)} · σ: Q ≅ Q<sub>t</sub><sup>op</sup> ${isoOK ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'} · ${ms} ms</p>
+        <p class="${allOK ? 'ok' : 'bad'}">${allOK ? '✓ Theorem 1.5 holds: every knot-cluster variable has the F-polynomial of T(σ(i)).' : 'Theorem 1.5 failed on this diagram. Please check the input.'}</p>
+        <div class="tablewrap"><table class="kc"><thead><tr><th>variable</th><th>module</th><th>F-polynomial</th><th>= F<sub>T(σ(i))</sub></th><th>gives Δ</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p><button id="kc2m">Step through μ in the Mutate tab</button></p>`;
+      $('kc2m').onclick = () => { S.seed = new KC.Seed(D.segs, D.B()); S.step = 0; showTab('mutate'); setMode('mutate'); };
+    } catch (err) { out.innerHTML = `<p class="bad">${err.message}</p>`; }
+  }
+
+  function renderMutate() {
+    const D = S.D, seed = S.seed, box = $('tab-mutate');
+    const hasMu = !!S.kc, done = hasMu && S.step >= S.kc.mu.length;
+    let list = '';
+    for (const s of D.segs) {
+      const F = seed.F[seed.idx[s]], cv = seed.cvector(s), pos = cv.some((x) => x > 0);
+      const trivial = F.size === 1;
+      list += `<tr><td><span class="dot ${pos ? 'pos' : 'neg'}"></span>x${sub(s)}</td><td class="poly">${trivial ? '<span class="muted">initial (F = 1)</span>' : polyHTML(D, F, 5)}</td><td class="muted">(${cv.join(',')})</td></tr>`;
+    }
+    box.innerHTML = `<p class="lead">Click a vertex of the quiver to mutate there. The seed has principal coefficients and uses the Derksen–Weyman–Zelevinsky convention. Green vertices have non-negative c-vectors, red ones non-positive.</p>
+      <p><button id="mreset">Reset seed</button> <button id="mstep" ${hasMu && !done ? '' : 'disabled'}>Next step of μ${hasMu ? ` (${S.step}/${S.kc.mu.length})` : ''}</button> <button id="mall" ${hasMu && !done ? '' : 'disabled'}>Run the rest</button></p>
+      <p class="muted">${hasMu ? '' : 'Compute the knot cluster first to enable stepping through μ. '}Sequence so far: ${seed.history.length ? seed.history.join(', ') : '—'}</p>
+      <div class="tablewrap"><table class="kc"><thead><tr><th>cluster variable</th><th>F-polynomial</th><th>c-vector</th></tr></thead><tbody>${list}</tbody></table></div>`;
+    $('mreset').onclick = () => { S.seed = new KC.Seed(D.segs, D.B()); S.step = 0; renderDiagram(); renderMutate(); };
+    if (hasMu) {
+      $('mstep').onclick = () => { if (S.step < S.kc.mu.length) { S.seed.mutate(S.kc.mu[S.step++]); renderDiagram(); renderMutate(); } };
+      $('mall').onclick = () => { while (S.step < S.kc.mu.length) S.seed.mutate(S.kc.mu[S.step++]); renderDiagram(); renderMutate(); };
+    }
+  }
+
+  // ------------------------------------------------------------------ TikZ export
+  const PRE = String.raw`\usetikzlibrary{arrows.meta}
+\tikzset{
+  knot/.style={line width=1.15pt, line cap=round},
+  faint/.style={line width=0.9pt, black!20},
+  gap/.style={line width=4.4pt, white, line cap=butt},
+  seglab/.style={font=\footnotesize, inner sep=0.5pt},
+  qv/.style={circle, draw=blue!65!black, fill=white, inner sep=0.6pt, minimum size=10.5pt, font=\scriptsize},
+  qa/.style={-{Stealth[length=1.9mm,width=1.5mm]}, blue!65!black, line width=0.65pt},
+  layer0/.style={black!30}, layer1/.style={red!75!black}, layer2/.style={blue!75!black, line width=1.9pt}, layer3/.style={green!50!black, line width=2.2pt},
+  hasse/.style={line width=0.6pt, black!55},
+  edgelab/.style={font=\scriptsize, fill=white, inner sep=1pt, text=red!70!black},
+  subm/.style={draw=black!50, rounded corners=2pt, inner sep=2pt, font=\footnotesize},
+}`;
+  const f3 = (x) => (Math.abs(x) < 5e-4 ? 0 : x).toFixed(3);
+  const tp = (p, k) => `(${f3(p[0] * k)},${f3(p[1] * k)})`;
+  function tikzDiagram(withQuiver) {
+    const D = S.D, L = S.L, G = S.G, k = 2.2, out = ['\\begin{tikzpicture}'];
+    const lay = (s) => (S.showLayers && !withQuiver ? ',layer' + Math.min(S.top[D.sidx[s]], 3) : '');
+    const sty = withQuiver ? 'faint' : 'knot';
+    for (const s of D.segs) { const P = L.curves[s].P; out.push(`  \\draw[${sty}${lay(s)}] ${tp(P[0], k)} .. controls ${tp(P[1], k)} and ${tp(P[2], k)} .. ${tp(P[3], k)};`); }
+    if (!withQuiver && D.over) for (const c of D.crossings) for (const m of D.over[c]) {
+      const s = D.cw[c][m], cv = L.curves[s];
+      const P = cv.c1 == c && cv.m1 === m ? KC.bez.split(cv.P, 0.24)[0] : KC.bez.split(cv.P, 0.76)[1];
+      out.push(`  \\draw[gap] ${tp(P[0], k)} .. controls ${tp(P[1], k)} and ${tp(P[2], k)} .. ${tp(P[3], k)};`);
+      out.push(`  \\draw[knot${lay(s)}] ${tp(P[0], k)} .. controls ${tp(P[1], k)} and ${tp(P[2], k)} .. ${tp(P[3], k)};`);
+    }
+    if (!withQuiver) for (const s of D.segs) out.push(`  \\node[seglab] at ${tp(G.label[s], k)} {$${s}$};`);
+    if (withQuiver) {
+      for (const s of D.segs) out.push(`  \\node[qv] (v${s}) at ${tp(G.mid[s], k)} {$${s}$};`);
+      const arrows = S.mode === 'mutate' ? S.seed.quiverArrows() : D.arrowsWith2cycles().map(([u, v]) => [u, v, 1]);
+      const set = new Set(arrows.map(([u, v]) => u + '>' + v));
+      for (const [u, v, m] of arrows) {
+        const two = set.has(v + '>' + u);
+        out.push(`  \\draw[qa${two ? ', dashed, bend left=18' : ''}] (v${u}) to${m > 1 ? ` node[fill=white, inner sep=0.5pt, font=\\tiny] {${m}}` : ''} (v${v});`);
+      }
+    }
+    out.push('\\end{tikzpicture}');
+    return out.join('\n');
+  }
+  function tikzLattice() {
+    const K = S.K, H = S.H, D = S.D, out = ['\\begin{tikzpicture}'];
+    H.levels.forEach((lv, r) => lv.forEach((a) => {
+      const lab = K.dims[a].map((x, b) => (x ? D.segs[b] + (x > 1 ? '^{' + x + '}' : '') : null)).filter((x) => x !== null).join(',');
+      out.push(`  \\node[subm] (s${a}) at (${f3(H.x[a] * 1.5)},${f3(r * 1.15)}) {$${lab || '0'}$};`);
+    }));
+    K.up.forEach((lst, a) => lst.forEach(([j, b]) => out.push(`  \\draw[hasse] (s${a}) -- node[edgelab] {$${j}$} (s${b});`)));
+    out.push('\\end{tikzpicture}');
+    return out.join('\n');
+  }
+  function renderTikz() {
+    const code = S.tikz === 'lattice' ? tikzLattice() : tikzDiagram(S.tikz === 'quiver');
+    $('tikz').value = code;
+    $('tikzpre').textContent = PRE;
+    document.querySelectorAll('[data-tikz]').forEach((b) => b.classList.toggle('on', b.dataset.tikz === S.tikz));
+  }
+
+  // ------------------------------------------------------------------ chrome
+  function renderAll() { renderDiagram(); renderModule(); renderLattice(); renderMutate(); renderTikz(); if (!S.kc) $('kcout').innerHTML = '<p class="muted">Not computed yet.</p>'; renderLegend(); }
+  function renderLegend() {
+    const lg = $('legend');
+    if (S.mode === 'mutate') { lg.innerHTML = '<span><span class="dot pos"></span>c-vector ≥ 0</span><span><span class="dot neg"></span>c-vector ≤ 0</span><span>click a vertex to mutate</span>'; return; }
+    if (S.showQ) { lg.innerHTML = '<span>quiver: one vertex per segment, clockwise 4-cycle per crossing</span><span>dashed = 2-cycle from a bigon (removed in 𝒜(K))</span>'; return; }
+    lg.innerHTML = `<span class="lab ut">n</span> under → over (−t) <span class="lab tu">n</span> over → under (−t⁻¹) <span class="lab oo">n</span> same type (−1)
+      ${S.showLayers ? '<span class="sw l0"></span>dim 0 <span class="sw l1"></span>dim 1 <span class="sw l2"></span>dim 2' : ''}
+      ${S.showStates ? '<span class="dot mk"></span>state marker' : ''}`;
+  }
+  function showTab(name) {
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'));
+    document.querySelectorAll('.tabpanel').forEach((p) => (p.hidden = p.id !== 'tab-' + name));
+  }
+  function setMode(m) {
+    S.mode = m;
+    $('mInspect').setAttribute('aria-pressed', m === 'inspect'); $('mMutate').setAttribute('aria-pressed', m === 'mutate');
+    renderDiagram(); renderLegend(); if (m === 'mutate') renderMutate();
+  }
+  function init() {
+    const sel = $('knot');
+    sel.innerHTML = LIB.map((e) => `<option value="${e.id}">${e.name}</option>`).join('');
+    sel.onchange = () => load(LIB.find((e) => e.id === sel.value));
+    $('tQuiver').onchange = (e) => { S.showQ = e.target.checked; renderDiagram(); renderLegend(); };
+    $('tLayers').onchange = (e) => { S.showLayers = e.target.checked; renderDiagram(); renderLegend(); };
+    $('tStates').onchange = (e) => { S.showStates = e.target.checked; renderDiagram(); renderLegend(); };
+    $('mInspect').onclick = () => setMode('inspect');
+    $('mMutate').onclick = () => { setMode('mutate'); showTab('mutate'); };
+    document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+    $('kcrun').onclick = runKnotCluster;
+    document.querySelectorAll('[data-tikz]').forEach((b) => (b.onclick = () => { S.tikz = b.dataset.tikz; renderTikz(); }));
+    $('copy').onclick = async () => {
+      const ta = $('tikz');
+      try { await navigator.clipboard.writeText(ta.value); $('copied').textContent = 'Copied.'; }
+      catch (e) { ta.focus(); ta.select(); $('copied').textContent = 'Selected: press Ctrl/⌘-C to copy.'; }
+      setTimeout(() => ($('copied').textContent = ''), 2500);
+    };
+    $('pdload').onclick = () => {
+      try {
+        const txt = $('pdtext').value.trim();
+        let pd;
+        if (/X\s*\[/.test(txt)) pd = [...txt.matchAll(/X\s*\[\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\]/g)].map((m) => m.slice(1, 5).map(Number));
+        else pd = JSON.parse(txt);
+        const ct = $('pdcomps').value.trim(), comps = ct ? JSON.parse(ct) : null;
+        if (!pd.length) throw new Error('no crossings found');
+        load({ id: 'custom', name: 'custom PD code', pd, comps });
+      } catch (err) { msg('Could not read the PD code: ' + err.message, true); }
+    };
+    $('dg').addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-qv],[data-seg],[data-cross]');
+      if (!t) return;
+      if (S.mode === 'mutate' && t.dataset.qv) { S.seed.mutate(+t.dataset.qv); renderDiagram(); renderMutate(); return; }
+      if (S.mode !== 'inspect') return;
+      if (t.dataset.seg || t.dataset.qv) { S.seg = +(t.dataset.seg || t.dataset.qv); computeModule(); renderDiagram(); renderModule(); renderLattice(); renderTikz(); return; }
+      if (t.dataset.cross !== undefined) {
+        if (!S.D.over) return;
+        S.D.flipCrossing(t.dataset.cross); S.switched++;
+        renderDiagram(); renderModule(); renderLegend();
+      }
+    });
+    showTab('module');
+    load(LIB[0]);
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
