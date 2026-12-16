@@ -77,9 +77,9 @@
 %% ===================================================================
 The first connections between cluster algebras and knot theory were special to $2$-bridge links, which, like cluster variables of Dynkin type $A$, are determined by continued fractions. Using this coincidence, Lee and Schiffler realized the Jones polynomial of a $2$-bridge link as a specialization of a type $A$ cluster variable \cite{LS19}, and Nagai and Terashima did the same for the Alexander polynomial \cite{NT20}. Both constructions go through the continued fraction rather than the diagram.
 
-In \cite{BS22}, however, V\'eronique Bazier-Matte and Ralf Schiffler associate a quiver with potential to each link diagram. Let $K$ be a diagram of a prime link with $n$ crossings. The quiver $Q$ has one vertex for each of the $2n$ segments of $K$. Next they define a potential $W$ and, for each segment $i$ of $K$, an indecomposable module $T(i)$ over the Jacobian algebra. Their main theorem states that, for every segment $i$, the $F$-polynomial of $T(i)$ specializes, up to a unit, to the Alexander polynomial of $K$ \cite[Thm.~1.1]{BS22}. The proof rests on a correspondence between the submodules of $T(i)$ and Kauffman's states of $K$ \cite{Kau83}. In the sequel \cite{BS24}, they prove that the $2n$ corresponding cluster variables form a single cluster of the cluster algebra $\AK$, the \textit{knot cluster}. This cluster is obtained by a specific mutation sequence, constructed from bigon reductions and Reidemeister 3 type moves applied to the shadow of $K$ \cite[Thms.~1.3 and~1.5]{BS24}.
+In \cite{BS22}, however, V\'eronique Bazier-Matte and Ralf Schiffler associate a quiver with potential to each link diagram, $K$ for a prime link with $n$ crossings, such that $Q$ has one vertex for each of the $2n$ segments of $K$. Next they define a potential $W$ on $Q$ and an indecomposable module $T(i)$ over the Jacobian algebra. In the first paper  their central theorem states that, for each segment $i$, the $F$-polynomial of $T(i)$ specializes, up to a unit, to the Alexander polynomial of $K$ \cite[Thm.~1.1]{BS22}. In the sequel \cite{BS24}, they prove that the $2n$ corresponding cluster variables form a single cluster of the cluster algebra $\AK$, the \textit{knot cluster}. This cluster is obtained by a specific mutation sequence, constructed from bigon reductions and Reidemeister 3 type moves applied to the shadow of $K$ \cite[Thms.~1.3 and~1.5]{BS24}.
 
-One point should be made early: the quiver, the Jacobian algebra and the cluster algebra depend on the diagram, not on the knot, and they do not even see which strand passes over at a crossing. The knot enters only at the very end, through a specialization of the variables that records the crossings. \Cref{fig:roadmap} gives a map of both papers.
+Of note,  the quiver, the Jacobian algebra and the cluster algebra all depend on the diagram, not on the knot, that is their are not invariant and do not even witness the crossing data of the know. The crossing data however, provided a specialization from which the Alexander polynomial is recovered \Cref{fig:roadmap} gives a map of both papers.
 
 \begin{figure}[htbp]
   \centering
@@ -94,15 +94,15 @@ One point should be made early: the quiver, the Jacobian algebra and the cluster
 %% ===================================================================
 
 \subsection{The Alexander polynomial and Kauffman states}\label{sec:kauffman}
-The Alexander polynomial $\Delta_K\in\mathbb{Z}[t^{\pm1/2}]$ of an oriented link $K$ \cite{Ale28} is an invariant defined only up to multiplication by a unit $\pm t^{m}$. For this reason we write $\uptounit$ in place of $=$ whenever we state a value of $\Delta$. There are several ways to compute it. The most direct is Conway's skein relation
+The Alexander polynomial $\Delta_K\in\mathbb{Z}[t^{\pm1/2}]$ of an oriented link $K$ \cite{Ale28} is an invariant defined only up to multiplication by a unit $\pm t^{m}$, thus write $\uptounit$ in place of $=$ whenever we state a value of $\Delta$. The alexander polynomial is computed in several ways, the most direct is Conway's skein relation
 \[
   \Delta_{K_+}-\Delta_{K_-}=(t^{1/2}-t^{-1/2})\,\Delta_{K_0}
 \]
-\cite{Con70}, together with the normalization $\Delta_{\mathrm{unknot}}=1$. Two values worth remembering are $\Delta\uptounit t-1+t^{-1}$ for the trefoil and $\Delta\uptounit -t+3-t^{-1}$ for the figure-eight knot.
+\cite{Con70}, together with the normalization $\Delta_{\mathrm{unknot}}=1$. Two values which the reader should commit to memory, are $\Delta\uptounit t-1+t^{-1}$ for the trefoil and $\Delta\uptounit -t+3-t^{-1}$ for the figure-eight knot.
 
-A second method, and the one that everything below grows out of, is Kauffman's state sum \cite{Kau83}. Let $K$ be a diagram without curls\footnote{A curl is a piece of the diagram that can be removed by a Reidemeister~I move.} with $n$ crossings. Then $K$ has $2n$ segments and, by Euler's formula, $n+2$ regions. Intuitively, a state is a way of matching crossings to regions. Since there are two more regions than crossings, we leave out two regions, namely the ones next to a chosen segment.
+Another less direct method, and the one from which all that follows grows, is Kauffman's state sum \cite{Kau83}. Let $K$ be a diagram without curls\footnote{A curl is a piece of the diagram that can be removed by a Reidemeister~I move.} with $n$ crossings. Then $K$ has $2n$ segments and, by Euler's formula, $n+2$ regions.  A state is essentially a way of matching crossings to regions.
 
-More carefully, fix a segment $i$. A \textit{Kauffman state} relative to $i$ assigns to each crossing one of the four regions meeting at it, called its \textit{marker}. The assignment must give exactly one marker to every region except the two regions adjacent to $i$, which get none. Now let $j$ be a segment with endpoints $x,y$ and adjacent regions $R_1,R_2$. Label these so that going clockwise around $x$ we pass from $R_1$ to $R_2$ across $j$. Then a state with markers $(x,R_2)$ and $(y,R_1)$ can be changed to one with markers $(x,R_1)$ and $(y,R_2)$. This move is the \textit{counterclockwise transposition} at $j$ (\cref{fig:transposition}). We order the states by sequences of such transpositions. With this order, the states form a lattice with a unique minimal and a unique maximal element. This is Kauffman's clock theorem; see \cite[\S3.1]{BS22}.
+More carefully, fix a segment $i$. A \textit{Kauffman state} relative to $i$ is an assignmnet of each crossing to one of the four regions adjacent to it,  the assignment are tracked by decorating regions with black dots, called markers. The assignment must give exactly one marker to each region except the two regions adjacent to $i$, which are unmarked. Now let $j$ be a segment with endpoints $x,y$ and adjacent regions $R_1,R_2$. Label these so that going clockwise around $x$ we pass from $R_1$ to $R_2$ across $j$. Then a state with markers $(x,R_2)$ and $(y,R_1)$ can be changed to one with markers $(x,R_1)$ and $(y,R_2)$. This move is the \textit{counterclockwise transposition} at $j$ (\cref{fig:transposition}). We order the states by sequences of such transpositions. With this order, the states form a lattice with a unique minimal and a unique maximal element. This is Kauffman's clock theorem; see \cite[\S3.1]{BS22}.
 
 To turn states into a polynomial, Kauffman gives each marker a weight in $\{1,W,B\}$. The weight depends only on which of the four corners of its crossing the marker occupies, read relative to the orientations of the two strands (\cref{fig:weights}). Each state $\kstate$ then receives the product $w(\kstate)$ of the weights of its markers. It also receives the sign $\sigma(\kstate)=(-1)^{b}$, where $b$ is the exponent of $B$ in $w(\kstate)$.
 
@@ -139,18 +139,25 @@ For a quiver $Q$ we use the matrix $B=(b_{ij})$ with $b_{ij}=\#\{\text{arrows } 
 \end{convention}
 
 
-A \textit{potential} on $Q$ is a (possibly infinite) linear combination $W$ of oriented cycles in the complete path algebra $\mathbb{k}\langle\langle Q\rangle\rangle$. The cyclic derivative $\partial_\alpha$ sends a cycle $\alpha_1\cdots\alpha_d$ to $\sum_{\alpha_p=\alpha}\alpha_{p+1}\cdots\alpha_d\,\alpha_1\cdots\alpha_{p-1}$, and the \textit{Jacobian algebra} $\Jac(Q,W)$ is $\mathbb{k}\langle\langle Q\rangle\rangle$ modulo the closure of the ideal generated by the $\partial_\alpha W$ \cite{DWZ08}. A finite-dimensional module over $B=\Jac(Q,W)$ is a representation of $Q$ on which every $\partial_\alpha W$ acts by zero and long paths act by zero. Its $F$-polynomial is
+A \textit{potential} on $Q$ is a (possibly infinite) linear combination $W$ of oriented cycles in the complete path algebra $\mathbb{k}\langle\langle Q\rangle\rangle$. The cyclic derivative $\partial_\alpha$ is defined by sending a cycle:
+\[
+\alpha_1\cdots\alpha_d\mapsto \sum_{\alpha_p=\alpha}\alpha_{p+1}\cdots\alpha_d\,\alpha_1\cdots\alpha_{p-1}
+\]
+
+The \textit{Jacobian algebra} $\Jac(Q,W)$ is $\mathbb{k}\langle\langle Q\rangle\rangle$ modulo the closure of the ideal generated by the $\partial_\alpha W$ \cite{DWZ08}. A finite-dimensional module over $B=\Jac(Q,W)$ is a representation of $Q$ on which every $\partial_\alpha W$ acts by zero and long paths act by zero. Its $F$-polynomial is
 \[
   F_M=\sum_{\mathbf e}\chi\big(\Gr_{\mathbf e}(M)\big)\,\y^{\mathbf e},
 \]
-where $\Gr_{\mathbf e}(M)$ is the quiver Grassmannian of submodules of dimension vector $\mathbf e$. For a nondegenerate potential, if $M$ is obtained from the zero representation by mutations of decorated representations along $\mu$, then $F_M$ is the $F$-polynomial of the cluster variable obtained by $\mu$ \cite{DWZ10}. In general these Euler characteristics are hard to compute; for the modules $T(i)$, however, every quiver Grassmannian is a point or empty, so the computation is straightforward.
+where $\Gr_{\mathbf e}(M)$ is the quiver Grassmannian of submodules of dimension vector $\mathbf e$. For a nondegenerate potential, if $M$ is obtained from the zero representation by mutations of decorated representations along $\mu$, then $F_M$ is the $F$-polynomial of the cluster variable obtained by $\mu$ \cite{DWZ10}. 
 
 %% ===================================================================
 \section{The knot quiver}\label{sec:quiver}
 %% ===================================================================
 
 \subsection{The quiver of a diagram}\label{sec:quiver-def}
-Let $K$ be a diagram of a prime link without curls, with $n\geq2$ crossings, and write $K_0$, $K_1$ and $K_2$ for its sets of crossings, segments and regions, so $|K_1|=2n$ and $|K_2|=n+2$. The quiver $Q$ has vertex set $K_1$, and at each crossing $p$ with segments $a,b,c,d$ in clockwise order it has the clockwise $4$-cycle $\omega_p\colon a\to b\to c\to d\to a$ \cite[\S4]{BS22}. Thus there is one arrow $(p,R)$ for each crossing $p$ and region $R$ at $p$. Furthermore, each arrow lies in exactly two chordless cycles: $\omega_p$, the clockwise cycle on the four segments at $p$, and a counterclockwise cycle $\omega_R$ around $R$. A bigon gives an oriented $2$-cycle, and we delete these; this does not change the Jacobian algebra of \cref{sec:potential} \cite[\S4.1]{BS22}. The \textit{cluster algebra of $K$}, $\AK$, has principal coefficients and initial quiver $Q$ with its $2$-cycles removed \cite[Def.~1.1]{BS24}. The construction only uses the shadow of $K$: the crossing information returns only in \cref{sec:mainthm}.
+Let $K$ be a diagram of a prime link without curls, with $n\geq2$ crossings, and write $K_0$, $K_1$ and $K_2$ for its sets of crossings, segments and regions, so $|K_1|=2n$ and $|K_2|=n+2$. The quiver $Q$ has vertex set $K_1$, and at each crossing $p$ with segments $a,b,c,d$ in clockwise order it has the clockwise $4$-cycle $\omega_p\colon a\to b\to c\to d\to a$ \cite[\S4]{BS22}. Thus there is one arrow $(p,R)$ for each crossing $p$ and region $R$ at $p$. Furthermore, each arrow lies in exactly two chordless cycles: $\omega_p$, the clockwise cycle on the four segments at $p$, and a counterclockwise cycle $\omega_R$ around $R$. A bigon in $K$, gives an oriented $2$-cycle, deleting these however does not change the Jacobian algebra of \cref{sec:potential} \cite[\S4.1]{BS22}. The \textit{cluster algebra of $K$}, $\AK$, has principal coefficients and initial quiver $Q$ with its $2$-cycles removed \cite[Def.~1.1]{BS24}. 
+
+Critically, notice that the construction of $A$ only see the shadow of $K$ in so far as the crossing data is irrelevant to the quivers. As noted at the start, the crossings give us an $F$ polynomial specialization c.f \cref{sec:mainthm}
 
 For the figure-eight knot (\cref{fig:fig8}), the crossing cycles are $(4,1,3,8)$, $(8,5,7,4)$, $(2,5,3,6)$ and $(6,1,7,2)$; the four triangular regions give $3$-cycles on $\{1,4,7\}$, $\{1,3,6\}$, $\{3,5,8\}$, $\{2,5,7\}$; and the bigons $\{4,8\}$, $\{2,6\}$ give $2$-cycles, whose removal leaves the $12$ arrows of \cref{fig:fig8quiver}.
 
@@ -169,11 +176,11 @@ For the figure-eight knot (\cref{fig:fig8}), the crossing cycles are $(4,1,3,8)$
 \end{figure}
 
 \subsection{The potential and the Jacobian algebra}\label{sec:potential}
-The potential of $K$ is the difference of the two kinds of chordless cycles,
+The potential $W$ on $Q$ is defined by the difference of the two chordless cycles on each edges:
 \[
   W=\sum_{p\in K_0}\omega_p-\sum_{R\in K_2}\omega_R,
 \]
-and the \textit{Jacobian algebra} of $K$ is $B=\Jac(Q,W)$ \cite[Def.~4.1]{BS22}; it may be infinite-dimensional \cite[Rem.~3.2]{BS24}. Here $Q$ still contains the $2$-cycles from the bigons. Removing them, and replacing the two crossing cycles at each bigon by a single $6$-cycle in $W$, gives an isomorphic algebra \cite[\S4.1]{BS22}.
+and the \textit{Jacobian algebra} of $K$ is $B=\Jac(Q,W)$ \cite[Def.~4.1]{BS22}. As a warning, $B$ may be infinite dimensional,  \cite[Rem.~3.2]{BS24}. Here $Q$ still contains the bigon 2 cycles, however the $2$ Removing them, and replacing the two crossing cycles at each bigon by a single $6$-cycle in $W$, gives an isomorphic algebra \cite[\S4.1]{BS22}. This procedure is used later for computing the knot clusters. 
 
 Every arrow of $Q$ has the form $\alpha=(p,R)$ for a crossing $p$ and a region $R$
 at $p$, and it lies in exactly one crossing cycle $\omega_p$ and exactly one region
@@ -476,7 +483,7 @@ F_{T(2)}\big|_t = -t^{-1} + 3 - t = \Delta,
 as expected again.
   \begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.58\linewidth}\centering
+  \begin{subfigure}[b]{0.65\linewidth}\centering
     \kcfith{4.4cm}{
     \begin{tikzpicture}
   \draw[knot,layer1] (0.000,2.200) .. controls (-1.627,3.037) and (-3.589,-0.447) .. (-2.156,-1.584);
