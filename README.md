@@ -20,14 +20,7 @@ https://knotcluster.gallaghermath.com/
 
 The app is produced with Claude. 
 
-## Building
 
-The paper and slides compile with a standard LaTeX distribution, for example:
-
-```sh
-latexmk -pdf main.tex
-cd slides && latexmk -pdf slides.tex
-```
 
 ## References
 
@@ -55,6 +48,15 @@ This work is based on:
   eprint  = {2405.16592},
   archivePrefix = {arXiv}
 }
+```
+
+## Building
+
+The paper and slides compile with a standard LaTeX distribution, for example:
+
+```sh
+latexmk -pdf main.tex
+cd slides && latexmk -pdf slides.tex
 ```
 
 ## Author
